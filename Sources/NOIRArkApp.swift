@@ -56,41 +56,40 @@ struct ArkMapItem: Identifiable {
     let id: String
     let title: String
     let subtitle: String
-    let supported: Bool
     let requiredModId: String?
     let colors: [Color]
     let imageUrl: String
 }
 
 let ASA_MAPS: [ArkMapItem] = [
-    ArkMapItem(id: "TheIsland_WP", title: "The Island", subtitle: "الجزيرة الكلاسيكية • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "TheIsland_WP", title: "The Island", subtitle: "الجزيرة الكلاسيكية • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.08, green: 0.35, blue: 0.28), Color(red: 0.04, green: 0.14, blue: 0.16)],
                imageUrl: "https://ark.wiki.gg/images/thumb/The_Island_ASA.jpg/800px-The_Island_ASA.jpg"),
-    ArkMapItem(id: "ScorchedEarth_WP", title: "Scorched Earth", subtitle: "الصحراء الحارقة • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "ScorchedEarth_WP", title: "Scorched Earth", subtitle: "الصحراء الحارقة • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.48, green: 0.25, blue: 0.08), Color(red: 0.18, green: 0.09, blue: 0.04)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Scorched_Earth_ASA.jpg/800px-Scorched_Earth_ASA.jpg"),
-    ArkMapItem(id: "TheCenter_WP", title: "The Center", subtitle: "السنتر والجزر العائمة • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "TheCenter_WP", title: "The Center", subtitle: "السنتر والجزر العائمة • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.10, green: 0.28, blue: 0.45), Color(red: 0.05, green: 0.11, blue: 0.20)],
                imageUrl: "https://ark.wiki.gg/images/thumb/The_Center_ASA.jpg/800px-The_Center_ASA.jpg"),
-    ArkMapItem(id: "Aberration_WP", title: "Aberration", subtitle: "الكهوف المشعة • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "Aberration_WP", title: "Aberration", subtitle: "الكهوف المشعة • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.26, green: 0.12, blue: 0.42), Color(red: 0.08, green: 0.05, blue: 0.18)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Aberration_ASA.jpg/800px-Aberration_ASA.jpg"),
-    ArkMapItem(id: "Extinction_WP", title: "Extinction", subtitle: "الأرض المدمرة والتيتان • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "Extinction_WP", title: "Extinction", subtitle: "الأرض المدمرة والتيتان • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.36, green: 0.18, blue: 0.24), Color(red: 0.12, green: 0.07, blue: 0.12)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Extinction_ASA.jpg/800px-Extinction_ASA.jpg"),
-    ArkMapItem(id: "Astraeos_WP", title: "Astraeos", subtitle: "عالم الأساطير اليونانية • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "Astraeos_WP", title: "Astraeos", subtitle: "عالم الأساطير اليونانية • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.14, green: 0.32, blue: 0.40), Color(red: 0.06, green: 0.14, blue: 0.18)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Astraeos.jpg/800px-Astraeos.jpg"),
-    ArkMapItem(id: "Ragnarok_WP", title: "Ragnarok", subtitle: "راجناروك • مدعوم في السيرفر", supported: true, requiredModId: nil,
+    ArkMapItem(id: "Ragnarok_WP", title: "Ragnarok", subtitle: "راجناروك • مدعوم في السيرفر", requiredModId: nil,
                colors: [Color(red: 0.18, green: 0.30, blue: 0.22), Color(red: 0.07, green: 0.12, blue: 0.10)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Ragnarok_ASA.jpg/800px-Ragnarok_ASA.jpg"),
-    ArkMapItem(id: "Valguero_WP", title: "Valguero", subtitle: "فالغيرو • مدعوم في السيرفر", supported: true, requiredModId: nil,
+    ArkMapItem(id: "Valguero_WP", title: "Valguero", subtitle: "فالغيرو • مدعوم في السيرفر", requiredModId: nil,
                colors: [Color(red: 0.12, green: 0.34, blue: 0.30), Color(red: 0.05, green: 0.15, blue: 0.14)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Valguero.jpg/800px-Valguero.jpg"),
-    ArkMapItem(id: "Svartalfheim_WP", title: "Svartalfheim", subtitle: "ماب مود • يتطلب تفعيل مود 962796 تلقائياً", supported: true, requiredModId: "962796",
+    ArkMapItem(id: "Svartalfheim_WP", title: "Svartalfheim", subtitle: "ماب مود • يتطلب تفعيل مود 962796 تلقائياً", requiredModId: "962796",
                colors: [Color(red: 0.34, green: 0.24, blue: 0.12), Color(red: 0.14, green: 0.10, blue: 0.06)],
                imageUrl: "https://media.forgecdn.net/attachments/760/120/svart1.jpg"),
-    ArkMapItem(id: "BobsMissions_WP", title: "Club ARK", subtitle: "مهام وتحديات Club ARK • مدعوم رسمياً", supported: true, requiredModId: nil,
+    ArkMapItem(id: "BobsMissions_WP", title: "Club ARK", subtitle: "مهام وتحديات Club ARK • مدعوم رسمياً", requiredModId: nil,
                colors: [Color(red: 0.32, green: 0.16, blue: 0.34), Color(red: 0.12, green: 0.06, blue: 0.14)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Club_ARK.jpg/800px-Club_ARK.jpg")
 ]
@@ -106,7 +105,7 @@ let MOD_CATALOG: [ModItem] = [
     ModItem(id: "932365", name: "Custom Dino Levels", size: "4.2 MB", desc: "يرفع احتمالية ظهور الديناصورات البرية بمستويات عالية (130-150).", images: ["https://media.forgecdn.net/attachments/753/880/cdl1.png"])
 ]
 
-// MARK: - Lightweight Fast Liquid Glass System
+// MARK: - Design System
 struct LiquidGlassBackground: View {
     var body: some View {
         LinearGradient(
@@ -159,9 +158,11 @@ extension View {
     func glassField() -> some View {
         modifier(LiquidGlassField())
     }
-    func hideKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    }
+}
+
+@MainActor
+func dismissAppKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
 
 // MARK: - Codable Server Config Snapshot
@@ -297,7 +298,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     }
 }
 
-// MARK: - Store With Persistent Local + Server Sync
+// MARK: - Store
 @MainActor
 class ArkStore: ObservableObject {
     @AppStorage("noir_ark_token") var token: String = ""
@@ -367,11 +368,10 @@ class ArkStore: ObservableObject {
     var isOwner: Bool { user?.role == "owner" }
     var hasUnsavedChanges: Bool { !cfg.diff(against: savedCfg).isEmpty }
 
-    func can(_ check: (UserPerms) -> Bool?) -> Bool {
-        if isOwner { return true }
-        guard let p = user?.perms else { return false }
-        return p.all == true || check(p) == true
-    }
+    var canPower: Bool { isOwner || user?.perms.all == true || user?.perms.power == true }
+    var canSettings: Bool { isOwner || user?.perms.all == true || user?.perms.settings == true }
+    var canMaps: Bool { isOwner || user?.perms.all == true || user?.perms.maps == true }
+    var canLogs: Bool { isOwner || user?.perms.all == true || user?.perms.logs == true }
 
     func haptic() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
 
@@ -400,7 +400,7 @@ class ArkStore: ObservableObject {
     }
 
     func login(code: String) async {
-        hideKeyboard()
+        dismissAppKeyboard()
         let clean = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
 
@@ -518,7 +518,7 @@ class ArkStore: ObservableObject {
     }
 
     func prepareSaveReview() {
-        hideKeyboard()
+        dismissAppKeyboard()
         haptic()
         pendingChanges = cfg.diff(against: savedCfg)
         showConfirmSheet = true
@@ -586,20 +586,16 @@ class ArkStore: ObservableObject {
         PerLevelStatsMultiplier_DinoTamed[9]=\(cfg.dSpeed)
         """
 
-        let stateDict: [String: Any]
+        var stateDict: [String: Any] = [:]
         if let encodedCfg = try? JSONEncoder().encode(cfg),
            let obj = try? JSONSerialization.jsonObject(with: encodedCfg) as? [String: Any] {
             stateDict = obj
-        } else {
-            stateDict = [:]
         }
 
-        let assistantsArr: [[String: Any]]
+        var assistantsArr: [[String: Any]] = []
         if let encodedAss = try? JSONEncoder().encode(assistants),
            let arr = try? JSONSerialization.jsonObject(with: encodedAss) as? [[String: Any]] {
             assistantsArr = arr
-        } else {
-            assistantsArr = []
         }
 
         let payload: [String: Any] = [
@@ -658,7 +654,7 @@ class ArkStore: ObservableObject {
     }
 
     func saveAssistants() async {
-        hideKeyboard()
+        dismissAppKeyboard()
         if let encoded = try? JSONEncoder().encode(assistants),
            let str = String(data: encoded, encoding: .utf8) {
             assistantsJSON = str
@@ -678,34 +674,37 @@ struct NOIRArkApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack(alignment: .top) {
-                LiquidGlassBackground()
-                    .onTapGesture { hideKeyboard() }
+            NavigationStack {
+                ZStack(alignment: .top) {
+                    LiquidGlassBackground()
+                        .onTapGesture { dismissAppKeyboard() }
 
-                if store.isLoggedIn {
-                    MainGlassShell(store: store)
-                } else {
-                    LoginGlassView(store: store)
-                }
+                    if store.isLoggedIn {
+                        MainGlassShell(store: store)
+                    } else {
+                        LoginGlassView(store: store)
+                    }
 
-                if let msg = store.toastMessage {
-                    Text(msg)
-                        .font(.footnote.weight(.bold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 10)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
-                        .padding(.top, 10)
+                    if let msg = store.toastMessage {
+                        Text(msg)
+                            .font(.footnote.weight(.bold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 10)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                            .padding(.top, 10)
+                    }
                 }
-            }
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("تم") { hideKeyboard() }
-                        .font(.headline.bold())
-                        .foregroundColor(.white)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("تم") { dismissAppKeyboard() }
+                            .font(.headline.bold())
+                            .foregroundColor(.white)
+                    }
                 }
+                .toolbar(.hidden, for: .navigationBar)
             }
             .sheet(isPresented: $store.showConfirmSheet) {
                 ConfirmChangesSheet(store: store)
@@ -850,8 +849,8 @@ struct MainGlassShell: View {
 
     var visibleTabs: [ArkTab] {
         var tabs: [ArkTab] = [.home]
-        if store.can({ $0.settings }) || store.can({ $0.maps }) { tabs.append(.settings) }
-        if store.can({ $0.maps }) { tabs.append(.mods) }
+        if store.canSettings || store.canMaps { tabs.append(.settings) }
+        if store.canMaps { tabs.append(.mods) }
         if store.isOwner { tabs.append(.team) }
         return tabs
     }
@@ -872,7 +871,7 @@ struct MainGlassShell: View {
                 ForEach(visibleTabs, id: \.self) { tab in
                     let active = selectedTab == tab
                     Button {
-                        hideKeyboard()
+                        dismissAppKeyboard()
                         store.haptic()
                         selectedTab = tab
                     } label: {
@@ -974,7 +973,7 @@ struct DashboardGlassView: View {
                     .foregroundColor(.white.opacity(0.85))
                 }.liquidGlass()
 
-                if store.can({ $0.power }) {
+                if store.canPower {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("التحكم السريع بالسيرفر").font(.headline)
                         HStack(spacing: 10) {
@@ -985,7 +984,7 @@ struct DashboardGlassView: View {
                     }.liquidGlass()
                 }
 
-                if store.can({ $0.logs }) {
+                if store.canLogs {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text("سجل السيرفر الحي").font(.headline)
@@ -1043,7 +1042,7 @@ struct SettingsGlassView: View {
                 HStack {
                     Text("الإعدادات والمابات").font(.title2.weight(.black))
                     Spacer()
-                    Button("إخفاء الكيبورد") { hideKeyboard() }
+                    Button("إخفاء الكيبورد") { dismissAppKeyboard() }
                         .font(.caption.bold())
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Color.white.opacity(0.12), in: Capsule())
