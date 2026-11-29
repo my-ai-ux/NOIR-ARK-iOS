@@ -34,6 +34,9 @@ struct ServerStatus: Codable {
     var ram_used_gb: Double?
     var ram_total_gb: Double?
     var cpu_percent: Double?
+    var panel_state: ArkConfigSnapshot?
+    var assistants: [AssistantItem]?
+    var last_updated_by: String?
 }
 
 struct LogsResponse: Codable {
@@ -58,7 +61,6 @@ struct ArkMapItem: Identifiable {
     let imageUrl: String
 }
 
-// المابات الفعلية المدعومة في ARK: Survival Ascended (عشان ما يضرب السيرفر)
 let ASA_MAPS: [ArkMapItem] = [
     ArkMapItem(id: "TheIsland_WP", title: "The Island", subtitle: "الجزيرة الكلاسيكية • مدعوم رسمياً", supported: true, requiredModId: nil,
                colors: [Color(red: 0.08, green: 0.35, blue: 0.28), Color(red: 0.04, green: 0.14, blue: 0.16)],
@@ -103,7 +105,7 @@ let MOD_CATALOG: [ModItem] = [
     ModItem(id: "932365", name: "Custom Dino Levels", size: "4.2 MB", desc: "يرفع احتمالية ظهور الديناصورات البرية بمستويات عالية (130-150).", images: ["https://media.forgecdn.net/attachments/753/880/cdl1.png"])
 ]
 
-// MARK: - Lightweight Fast Liquid Glass System (Zero Lag)
+// MARK: - Lightweight Fast Liquid Glass System
 struct LiquidGlassBackground: View {
     var body: some View {
         LinearGradient(
@@ -161,8 +163,8 @@ extension View {
     }
 }
 
-// MARK: - Full Server Config Snapshot (For Change Diffing)
-struct ArkConfigSnapshot: Equatable {
+// MARK: - Codable Server Config Snapshot
+struct ArkConfigSnapshot: Codable, Equatable {
     var sessionName = "NOIR ARK"
     var serverPass = ""
     var adminPass = "Admin1234"
@@ -171,7 +173,6 @@ struct ArkConfigSnapshot: Equatable {
     var difficultyOffset = "1.0"
     var overrideMaxDinoLevel = "150"
 
-    // Rates
     var taming = "5"
     var harvest = "3"
     var harvestHealth = "1"
@@ -183,7 +184,6 @@ struct ArkConfigSnapshot: Equatable {
     var babyCuddleInterval = "0.2"
     var babyImprintScale = "1.5"
 
-    // Day/Night & Survival
     var dayCycleSpeed = "1"
     var dayTimeSpeed = "1"
     var nightTimeSpeed = "1.5"
@@ -195,7 +195,6 @@ struct ArkConfigSnapshot: Equatable {
     var itemDecomp = "2"
     var corpseDecomp = "3"
 
-    // Player Stats Per Level
     var pHealth = "2"
     var pStamina = "2.5"
     var pOxygen = "2"
@@ -207,14 +206,12 @@ struct ArkConfigSnapshot: Equatable {
     var pFortitude = "3"
     var pCrafting = "2"
 
-    // Dino Stats Per Level
     var dHealth = "1.5"
     var dStamina = "2"
     var dWeight = "5"
     var dMelee = "1.5"
     var dSpeed = "1.5"
 
-    // Rules & Toggles
     var allowCrosshair = true
     var showMapLoc = true
     var allowThirdPerson = true
@@ -262,6 +259,7 @@ struct ArkConfigSnapshot: Equatable {
         check("طول الليل", old.nightTimeSpeed, nightTimeSpeed)
         check("جوع اللاعب", old.playerFoodDrain, playerFoodDrain)
         check("عطش اللاعب", old.playerWaterDrain, playerWaterDrain)
+        check("جوع الديناصور", old.dinoFoodDrain, dinoFoodDrain)
         check("استهلاك الوقود", old.fuelConsumption, fuelConsumption)
         check("وقت تعفن الأكل", old.spoilTime, spoilTime)
         check("اختفاء الجثث", old.corpseDecomp, corpseDecomp)
@@ -298,22 +296,30 @@ struct ArkConfigSnapshot: Equatable {
     }
 }
 
-// MARK: - Store
+// MARK: - Store With Persistent Local + Server Sync
 @MainActor
 class ArkStore: ObservableObject {
     @AppStorage("noir_ark_token") var token: String = ""
     @AppStorage("noir_ark_assistants_json") var assistantsJSON: String = "[]"
+    @AppStorage("noir_ark_draft_cfg_json") var draftCfgJSON: String = ""
+    @AppStorage("noir_ark_saved_cfg_json") var savedCfgJSON: String = ""
+
     @Published var isLoggedIn = false
     @Published var user: PanelUser?
     @Published var assistants: [AssistantItem] = []
     @Published var status = ServerStatus()
     @Published var logsText = "اضغط تحديث لعرض سجل السيرفر الحي..."
     @Published var toastMessage: String?
+    @Published var lastSyncInfo: String = "متزامن مع السيرفر ✓"
 
-    @Published var cfg = ArkConfigSnapshot()
+    @Published var cfg = ArkConfigSnapshot() {
+        didSet { persistDraftLocally() }
+    }
     @Published var savedCfg = ArkConfigSnapshot()
     @Published var pendingChanges: [String] = []
     @Published var showConfirmSheet = false
+
+    private var isHydrating = false
 
     private let session: URLSession = {
         let conf = URLSessionConfiguration.default
@@ -323,13 +329,43 @@ class ArkStore: ObservableObject {
     }()
 
     init() {
+        isHydrating = true
         if let data = assistantsJSON.data(using: .utf8),
            let decoded = try? JSONDecoder().decode([AssistantItem].self, from: data) {
             assistants = decoded
         }
+        if let data = savedCfgJSON.data(using: .utf8),
+           let decodedSaved = try? JSONDecoder().decode(ArkConfigSnapshot.self, from: data) {
+            savedCfg = decodedSaved
+        }
+        if let data = draftCfgJSON.data(using: .utf8),
+           let decodedDraft = try? JSONDecoder().decode(ArkConfigSnapshot.self, from: data) {
+            cfg = decodedDraft
+        } else {
+            cfg = savedCfg
+        }
+        isHydrating = false
+    }
+
+    private func persistDraftLocally() {
+        guard !isHydrating else { return }
+        if let data = try? JSONEncoder().encode(cfg),
+           let str = String(data: data, encoding: .utf8) {
+            draftCfgJSON = str
+        }
+    }
+
+    private func persistSavedLocally() {
+        if let data = try? JSONEncoder().encode(savedCfg),
+           let str = String(data: data, encoding: .utf8) {
+            savedCfgJSON = str
+            draftCfgJSON = str
+        }
     }
 
     var isOwner: Bool { user?.role == "owner" }
+    var hasUnsavedChanges: Bool { !cfg.diff(against: savedCfg).isEmpty }
+
     func can(_ check: (UserPerms) -> Bool?) -> Bool {
         if isOwner { return true }
         guard let p = user?.perms else { return false }
@@ -367,6 +403,9 @@ class ArkStore: ObservableObject {
         let clean = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
 
+        // جلب المساعدين من السيرفر قبل التحقق لتمكين دخول خوياك من أي جوال
+        await syncFromServer(silent: true)
+
         if clean == OWNER_LOGIN_CODE {
             token = clean
             user = PanelUser(name: "المالك (Owner)", role: "owner", perms: UserPerms(all: true))
@@ -396,28 +435,73 @@ class ArkStore: ObservableObject {
         user = nil
     }
 
-    func refreshStatus() async {
+    func syncFromServer(silent: Bool = false) async {
         do {
             let data = try await request("/status")
             let s = try JSONDecoder().decode(ServerStatus.self, from: data)
             status = s
-            if let name = s.server, !name.isEmpty {
-                cfg.sessionName = name
-                savedCfg.sessionName = name
+
+            if let remoteAssistants = s.assistants {
+                assistants = remoteAssistants
+                if let encoded = try? JSONEncoder().encode(assistants),
+                   let str = String(data: encoded, encoding: .utf8) {
+                    assistantsJSON = str
+                }
             }
-            if let map = s.map_name, !map.isEmpty {
-                cfg.mapName = map
-                savedCfg.mapName = map
+
+            let hadDraftChanges = hasUnsavedChanges
+
+            if let remoteState = s.panel_state {
+                savedCfg = remoteState
+                persistSavedLocally()
+                if !hadDraftChanges {
+                    isHydrating = true
+                    cfg = remoteState
+                    isHydrating = false
+                }
+            } else {
+                isHydrating = true
+                if let name = s.server, !name.isEmpty {
+                    savedCfg.sessionName = name
+                    if !hadDraftChanges { cfg.sessionName = name }
+                }
+                if let map = s.map_name, !map.isEmpty {
+                    savedCfg.mapName = map
+                    if !hadDraftChanges { cfg.mapName = map }
+                }
+                let ids = (s.mod_ids ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                let catalogIds = Set(MOD_CATALOG.map { $0.id })
+                savedCfg.activeMods = Set(ids.filter { catalogIds.contains($0) })
+                savedCfg.customMods = ids.filter { !catalogIds.contains($0) }.joined(separator: ",")
+                if !hadDraftChanges {
+                    cfg.activeMods = savedCfg.activeMods
+                    cfg.customMods = savedCfg.customMods
+                }
+                isHydrating = false
+                persistSavedLocally()
             }
-            let ids = (s.mod_ids ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            let catalogIds = Set(MOD_CATALOG.map { $0.id })
-            cfg.activeMods = Set(ids.filter { catalogIds.contains($0) })
-            cfg.customMods = ids.filter { !catalogIds.contains($0) }.joined(separator: ",")
-            savedCfg.activeMods = cfg.activeMods
-            savedCfg.customMods = cfg.customMods
+
+            if let who = s.last_updated_by, !who.isEmpty {
+                lastSyncInfo = "آخر حفظ بواسطة: \(who)"
+            } else {
+                lastSyncInfo = "متزامن مع السيرفر ✓"
+            }
         } catch {
-            showToast("تعذر تحديث حالة السيرفر")
+            if !silent { showToast("تعذر المزامنة مع السيرفر") }
         }
+    }
+
+    func refreshStatus() async {
+        await syncFromServer(silent: false)
+    }
+
+    func discardDraftChanges() {
+        haptic()
+        isHydrating = true
+        cfg = savedCfg
+        isHydrating = false
+        persistSavedLocally()
+        showToast("تمت استعادة الإعدادات المفعّلة حالياً")
     }
 
     func selectMap(_ map: ArkMapItem) {
@@ -467,7 +551,7 @@ class ArkStore: ObservableObject {
     func applyAllConfirmed() async {
         showConfirmSheet = false
         haptic()
-        showToast("جاري حفظ التعديلات وإعادة تشغيل السيرفر...")
+        showToast("جاري حفظ التعديلات ومزامنتها مع الجميع...")
         let extra = cfg.customMods.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let allMods = Array(cfg.activeMods.union(extra)).joined(separator: ",")
 
@@ -502,6 +586,9 @@ class ArkStore: ObservableObject {
         PerLevelStatsMultiplier_DinoTamed[9]=\(cfg.dSpeed)
         """
 
+        let stateDict = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(cfg))) as? [String: Any] ?? [:]
+        let assistantsArr = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(assistants))) as? [[String: Any]] ?? []
+
         let payload: [String: Any] = [
             "session_name": cfg.sessionName,
             "server_password": cfg.serverPass,
@@ -509,6 +596,9 @@ class ArkStore: ObservableObject {
             "map_name": cfg.mapName,
             "max_players": Int(cfg.maxPlayers) ?? 15,
             "mod_ids": allMods,
+            "panel_state": stateDict,
+            "assistants": assistantsArr,
+            "updated_by": user?.name ?? "المالك",
             "gus_settings": [
                 "DifficultyOffset": cfg.difficultyOffset,
                 "OverrideOfficialDifficulty": String((Double(cfg.overrideMaxDinoLevel) ?? 150.0) / 30.0),
@@ -545,20 +635,25 @@ class ArkStore: ObservableObject {
         do {
             _ = try await request("/apply-all", method: "POST", body: payload)
             savedCfg = cfg
-            showToast("تم حفظ وتطبيق جميع التعديلات بنجاح!")
+            persistSavedLocally()
+            lastSyncInfo = "آخر حفظ بواسطة: \(user?.name ?? "المالك")"
+            showToast("تم الحفظ والمزامنة مع السيرفر والجميع ✓")
             await refreshStatus()
         } catch {
             showToast(error.localizedDescription)
         }
     }
 
-    func saveAssistants() {
+    func saveAssistants() async {
         hideKeyboard()
         if let encoded = try? JSONEncoder().encode(assistants),
            let str = String(data: encoded, encoding: .utf8) {
             assistantsJSON = str
-            showToast("تم حفظ قائمة المساعدين")
         }
+        if let arr = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(assistants)) {
+            _ = try? await request("/assistants", method: "POST", body: ["assistants": arr])
+        }
+        showToast("تم حفظ ومزامنة قائمة المساعدين ✓")
     }
 }
 
@@ -566,6 +661,8 @@ class ArkStore: ObservableObject {
 @main
 struct NOIRArkApp: App {
     @StateObject private var store = ArkStore()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
             ZStack(alignment: .top) {
@@ -605,6 +702,11 @@ struct NOIRArkApp: App {
             .task {
                 if !store.token.isEmpty { await store.login(code: store.token) }
             }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active && store.isLoggedIn {
+                    Task { await store.syncFromServer(silent: true) }
+                }
+            }
         }
     }
 }
@@ -634,7 +736,7 @@ struct ConfirmChangesSheet: View {
                                 .font(.subheadline)
                                 .foregroundColor(.white.opacity(0.8))
                         } else {
-                            Text("التعديلات التي سيتم تطبيقها على السيرفر:")
+                            Text("التعديلات التي سيتم حفظها وتفعيلها للجميع:")
                                 .font(.caption.bold())
                                 .foregroundColor(.green)
                             ForEach(store.pendingChanges, id: \.self) { line in
@@ -652,7 +754,7 @@ struct ConfirmChangesSheet: View {
                 Button {
                     Task { await store.applyAllConfirmed() }
                 } label: {
-                    Text("تأكيد وحفظ وتشغيل السيرفر")
+                    Text("تأكيد وحفظ ومزامنة السيرفر")
                         .font(.headline.bold())
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
@@ -790,8 +892,8 @@ struct DashboardGlassView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("NOIR ARK").font(.title2.weight(.black)).tracking(1.5)
-                        Text("\(store.user?.name ?? "") • 13.63.154.6:7777")
-                            .font(.caption).foregroundColor(.white.opacity(0.6))
+                        Text("\(store.user?.name ?? "") • \(store.lastSyncInfo)")
+                            .font(.caption).foregroundColor(.green.opacity(0.9))
                     }
                     Spacer()
                     HStack(spacing: 8) {
@@ -841,6 +943,24 @@ struct DashboardGlassView: View {
                             .font(.title3.weight(.heavy))
                     }.frame(maxWidth: .infinity, alignment: .leading).liquidGlass()
                 }
+
+                // ملخص الإعدادات المفعّلة حالياً يظهر للجميع
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("الإعدادات المفعّلة حالياً").font(.headline)
+                        Spacer()
+                        Text("مزامنة حية").font(.caption2.bold()).foregroundColor(.green)
+                    }
+                    HStack {
+                        Text("الترويض: \(store.savedCfg.taming)x")
+                        Spacer()
+                        Text("الموارد: \(store.savedCfg.harvest)x")
+                        Spacer()
+                        Text("التفقيس: \(store.savedCfg.eggHatch)x")
+                    }
+                    .font(.caption.bold())
+                    .foregroundColor(.white.opacity(0.85))
+                }.liquidGlass()
 
                 if store.can({ $0.power }) {
                     VStack(alignment: .leading, spacing: 10) {
@@ -918,6 +1038,27 @@ struct SettingsGlassView: View {
                 }
                 .padding(.top, 8)
 
+                // شريط حالة الحفظ والتعديلات غير المحفوظة
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.hasUnsavedChanges ? "لديك تعديلات محفوظة محلياً بانتظار التفعيل" : "جميع الإعدادات مفعّلة ومتزامنة ✓")
+                            .font(.caption.bold())
+                            .foregroundColor(store.hasUnsavedChanges ? .yellow : .green)
+                        Text(store.lastSyncInfo)
+                            .font(.caption2)
+                            .foregroundColor(.white.opacity(0.6))
+                    }
+                    Spacer()
+                    if store.hasUnsavedChanges {
+                        Button("تراجع") { store.discardDraftChanges() }
+                            .font(.caption2.bold())
+                            .foregroundColor(.red)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(Color.red.opacity(0.15), in: Capsule())
+                    }
+                }
+                .liquidGlass(radius: 18, padding: 12)
+
                 // Visual Map Cards Section
                 VStack(alignment: .leading, spacing: 10) {
                     Text("اختيار الماب (المابات المدعومة فقط)").font(.headline)
@@ -927,6 +1068,7 @@ struct SettingsGlassView: View {
                         HStack(spacing: 12) {
                             ForEach(ASA_MAPS) { map in
                                 let isSelected = store.cfg.mapName == map.id
+                                let isActiveOnServer = store.savedCfg.mapName == map.id
                                 Button {
                                     store.selectMap(map)
                                 } label: {
@@ -941,6 +1083,13 @@ struct SettingsGlassView: View {
 
                                         VStack(alignment: .leading, spacing: 4) {
                                             HStack {
+                                                if isActiveOnServer {
+                                                    Text("مفعّل حالياً")
+                                                        .font(.caption2.bold())
+                                                        .foregroundColor(.white)
+                                                        .padding(.horizontal, 8).padding(.vertical, 4)
+                                                        .background(Color.green.opacity(0.75), in: Capsule())
+                                                }
                                                 Spacer()
                                                 if isSelected {
                                                     Text("مختار ✓")
@@ -1062,7 +1211,7 @@ struct SettingsGlassView: View {
                 Button {
                     store.prepareSaveReview()
                 } label: {
-                    Text("مراجعة التعديلات وحفظها على السيرفر")
+                    Text("مراجعة التعديلات وحفظها ومزامنتها")
                         .font(.headline.bold())
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
@@ -1218,13 +1367,13 @@ struct TeamGlassView: View {
                         Toggle("تغيير المابات والمودات", isOn: $pMaps).tint(.green)
                         Toggle("مشاهدة السجل (Logs)", isOn: $pLogs).tint(.green)
                     }
-                    Button("حفظ رمز المساعد") {
+                    Button("حفظ ومزامنة رمز المساعد") {
                         guard !name.isEmpty, !code.isEmpty else { return }
                         store.haptic()
                         let item = AssistantItem(name: name, code: code, perms: UserPerms(all: pAll, power: pPower, settings: pSettings, maps: pMaps, logs: pLogs))
                         store.assistants.append(item)
                         name = ""; code = ""
-                        store.saveAssistants()
+                        Task { await store.saveAssistants() }
                     }
                     .font(.headline.bold()).foregroundColor(.black).frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(.white, in: Capsule())
@@ -1246,7 +1395,7 @@ struct TeamGlassView: View {
                                 Button("حذف") {
                                     store.haptic()
                                     store.assistants.removeAll { $0.code == a.code }
-                                    store.saveAssistants()
+                                    Task { await store.saveAssistants() }
                                 }
                                 .font(.caption.bold()).foregroundColor(.red)
                                 .padding(.horizontal, 12).padding(.vertical, 7)
