@@ -1,0 +1,24 @@
+name: NOIRArk
+options:
+  bundleIdPrefix: com.noir
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  NOIRArk:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.noir.ark
+        PRODUCT_NAME: NOIR ARK
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "NOIR ARK"
+        INFOPLIST_KEY_UIUserInterfaceStyle: "Dark"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
+        CODE_SIGNING_ALLOWED: NO
