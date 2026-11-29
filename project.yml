@@ -25,6 +25,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: "NOIR ARK"
         INFOPLIST_KEY_UIUserInterfaceStyle: "Dark"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
         CODE_SIGNING_ALLOWED: NO
 
