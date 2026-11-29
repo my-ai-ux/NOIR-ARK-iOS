@@ -22,7 +22,7 @@ struct ArkEntry: TimelineEntry {
 
 struct ArkProvider: TimelineProvider {
     func placeholder(in context: Context) -> ArkEntry {
-        ArkEntry(date: Date(), serverName: "NOIR ARK", mapName: "TheIsland_WP", online: true, ramUsed: 5.9, ramTotal: 7.6, cpu: 18)
+        ArkEntry(date: Date(), serverName: "NOIR ARK", mapName: "TheIsland", online: true, ramUsed: 5.9, ramTotal: 7.6, cpu: 18)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ArkEntry) -> Void) {
@@ -38,11 +38,11 @@ struct ArkProvider: TimelineProvider {
     }
 
     func fetchLiveStatus() async -> ArkEntry {
-        guard let url = URL(string: "https://noir-ark-api.mkdos101.workers.dev/status") else {
+        guard let url = URL(string: "http://13.63.154.6:8080/status") else {
             return ArkEntry(date: Date(), serverName: "NOIR ARK", mapName: "—", online: false, ramUsed: 0, ramTotal: 8, cpu: 0)
         }
         var req = URLRequest(url: url)
-        req.setValue("NOIR2026", forHTTPHeaderField: "x-panel-token")
+        req.setValue("NOIR_ARK_SECRET_9911", forHTTPHeaderField: "x-api-secret")
         do {
             let (data, _) = try await URLSession.shared.data(for: req)
             let s = try JSONDecoder().decode(ArkWidgetStatus.self, from: data)
