@@ -1,7 +1,9 @@
 import SwiftUI
 
-// MARK: - API & Models
-let WORKER_URL = "https://noir-ark-api.mkdos101.workers.dev"
+// MARK: - Direct AWS Config
+let AWS_DIRECT_URL = "http://13.63.154.6:8080"
+let AWS_API_SECRET = "NOIR_ARK_SECRET_9911"
+let OWNER_LOGIN_CODE = "NOIR2026"
 
 struct UserPerms: Codable {
     var all: Bool?
@@ -22,13 +24,6 @@ struct AssistantItem: Codable, Identifiable {
     var name: String
     var code: String
     var perms: UserPerms
-}
-
-struct AuthResponse: Codable {
-    var ok: Bool?
-    var user: PanelUser?
-    var assistants: [AssistantItem]?
-    var error: String?
 }
 
 struct ServerStatus: Codable {
@@ -168,6 +163,7 @@ extension View {
 @MainActor
 class ArkStore: ObservableObject {
     @AppStorage("noir_ark_token") var token: String = ""
+    @AppStorage("noir_ark_assistants_json") var assistantsJSON: String = "[]"
     @Published var isLoggedIn = false
     @Published var user: PanelUser?
     @Published var assistants: [AssistantItem] = []
@@ -200,6 +196,13 @@ class ArkStore: ObservableObject {
     @Published var activeMods: Set<String> = []
     @Published var customMods = ""
 
+    init() {
+        if let data = assistantsJSON.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode([AssistantItem].self, from: data) {
+            assistants = decoded
+        }
+    }
+
     var isOwner: Bool { user?.role == "owner" }
     func can(_ check: (UserPerms) -> Bool?) -> Bool {
         if isOwner { return true }
@@ -220,38 +223,44 @@ class ArkStore: ObservableObject {
     }
 
     func request(_ path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
-        guard let url = URL(string: WORKER_URL + path) else { throw URLError(.badURL) }
+        guard let url = URL(string: AWS_DIRECT_URL + path) else { throw URLError(.badURL) }
         var req = URLRequest(url: url)
         req.httpMethod = method
+        req.timeoutInterval = 15
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue(token, forHTTPHeaderField: "x-panel-token")
+        req.setValue(AWS_API_SECRET, forHTTPHeaderField: "x-api-secret")
         if let body { req.httpBody = try JSONSerialization.data(withJSONObject: body) }
         let (data, res) = try await URLSession.shared.data(for: req)
         if let http = res as? HTTPURLResponse, http.statusCode >= 400 {
-            throw NSError(domain: "API", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "رمز غير صحيح أو لا تملك صلاحية"])
+            throw NSError(domain: "API", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطأ في الاتصال بالسيرفر (\(http.statusCode))"])
         }
         return data
     }
 
     func login(code: String) async {
-        token = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !token.isEmpty else { return }
-        isLoading = true
-        defer { isLoading = false }
-        do {
-            let data = try await request("/auth")
-            let auth = try JSONDecoder().decode(AuthResponse.self, from: data)
-            if let u = auth.user {
-                user = u
-                assistants = auth.assistants ?? []
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { isLoggedIn = true }
-                haptic()
-                await refreshStatus()
-            }
-        } catch {
-            token = ""
-            showToast(error.localizedDescription)
+        let clean = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+
+        if clean == OWNER_LOGIN_CODE {
+            token = clean
+            user = PanelUser(name: "المالك (Owner)", role: "owner", perms: UserPerms(all: true))
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { isLoggedIn = true }
+            haptic()
+            await refreshStatus()
+            return
         }
+
+        if let found = assistants.first(where: { $0.code == clean }) {
+            token = clean
+            user = PanelUser(name: found.name, role: "assistant", perms: found.perms)
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { isLoggedIn = true }
+            haptic()
+            await refreshStatus()
+            return
+        }
+
+        token = ""
+        showToast("رمز الدخول غير صحيح")
     }
 
     func logout() {
@@ -273,7 +282,7 @@ class ArkStore: ObservableObject {
             let catalogIds = Set(MOD_CATALOG.map { $0.id })
             customMods = ids.filter { !catalogIds.contains($0) }.joined(separator: ",")
         } catch {
-            showToast("تعذر تحديث حالة السيرفر")
+            showToast("تعذر الاتصال بسيرفر AWS")
         }
     }
 
@@ -346,14 +355,11 @@ class ArkStore: ObservableObject {
         }
     }
 
-    func saveAssistants() async {
-        do {
-            let encoded = try JSONEncoder().encode(assistants)
-            let arr = try JSONSerialization.jsonObject(with: encoded)
-            _ = try await request("/assistants", method: "POST", body: ["assistants": arr])
-            showToast("تم تحديث قائمة المساعدين")
-        } catch {
-            showToast("تعذر حفظ المساعدين")
+    func saveAssistants() {
+        if let encoded = try? JSONEncoder().encode(assistants),
+           let str = String(data: encoded, encoding: .utf8) {
+            assistantsJSON = str
+            showToast("تم حفظ قائمة المساعدين")
         }
     }
 }
@@ -418,23 +424,19 @@ struct LoginGlassView: View {
                         .font(.subheadline)
                         .foregroundColor(.white.opacity(0.65))
                 }
-                SecureField("أدخل رمز المالك أو المساعد", text: $code)
+                SecureField("أدخل رمز الدخول", text: $code)
                     .multilineTextAlignment(.center)
                     .glassField()
                 Button {
                     Task { await store.login(code: code) }
                 } label: {
-                    Group {
-                        if store.isLoading {
-                            ProgressView().tint(.black)
-                        } else {
-                            Text("دخول للنظام").font(.headline.bold()).foregroundColor(.black)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(.white, in: Capsule())
-                    .shadow(color: .white.opacity(0.25), radius: 12, y: 4)
+                    Text("دخول للنظام")
+                        .font(.headline.bold())
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(.white, in: Capsule())
+                        .shadow(color: .white.opacity(0.25), radius: 12, y: 4)
                 }
             }
             .liquidGlass(radius: 32, padding: 28)
@@ -490,7 +492,6 @@ struct MainGlassShell: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Floating Liquid Glass Tab Bar
             HStack(spacing: 4) {
                 ForEach(visibleTabs, id: \.self) { tab in
                     let active = selectedTab == tab
@@ -541,7 +542,6 @@ struct DashboardGlassView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
-                // Header Pill
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("NOIR ARK")
@@ -572,7 +572,6 @@ struct DashboardGlassView: View {
                 }
                 .padding(.top, 8)
 
-                // Live Status Card
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(store.status.server ?? "NOIR ARK").font(.title3.bold())
@@ -594,7 +593,6 @@ struct DashboardGlassView: View {
                 }
                 .liquidGlass()
 
-                // Metrics
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("الرام RAM", systemImage: "memorychip").font(.caption).foregroundColor(.white.opacity(0.65))
@@ -609,7 +607,6 @@ struct DashboardGlassView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading).liquidGlass()
                 }
 
-                // Power Controls
                 if store.can({ $0.power }) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("التحكم السريع بالسيرفر").font(.headline)
@@ -621,7 +618,6 @@ struct DashboardGlassView: View {
                     }.liquidGlass()
                 }
 
-                // Live Logs
                 if store.can({ $0.logs }) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
@@ -672,7 +668,7 @@ struct GlassActionButton: View {
     }
 }
 
-// MARK: - Settings Glass View (No Default Form!)
+// MARK: - Settings Glass View
 struct SettingsGlassView: View {
     @ObservedObject var store: ArkStore
     var body: some View {
@@ -850,7 +846,7 @@ struct ModsGlassView: View {
     }
 }
 
-// MARK: - Team Glass View (Owner Only)
+// MARK: - Team Glass View
 struct TeamGlassView: View {
     @ObservedObject var store: ArkStore
     @State private var name = ""
@@ -895,7 +891,7 @@ struct TeamGlassView: View {
                         let item = AssistantItem(name: name, code: code, perms: UserPerms(all: pAll, power: pPower, settings: pSettings, maps: pMaps, logs: pLogs))
                         store.assistants.append(item)
                         name = ""; code = ""
-                        Task { await store.saveAssistants() }
+                        store.saveAssistants()
                     }
                     .font(.headline.bold()).foregroundColor(.black).frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(.white, in: Capsule())
@@ -917,7 +913,7 @@ struct TeamGlassView: View {
                                 Button("حذف") {
                                     store.haptic()
                                     store.assistants.removeAll { $0.code == a.code }
-                                    Task { await store.saveAssistants() }
+                                    store.saveAssistants()
                                 }
                                 .font(.caption.bold()).foregroundColor(.red)
                                 .padding(.horizontal, 12).padding(.vertical, 7)
