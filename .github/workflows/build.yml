@@ -6,11 +6,17 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate Luxury App Icon & Widget Info.plist
+      - name: Select Latest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$LATEST_XCODE"
+          xcodebuild -version
+
+      - name: Generate App Icon & Widget Info.plist
         run: |
           mkdir -p Assets.xcassets/AppIcon.appiconset Widget
           cat << 'EOF' > Assets.xcassets/Contents.json
@@ -63,4 +69,31 @@ jobs:
             <text x="512" y="840" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="22">NOIR</text>
           </svg>'''
           open("icon.svg", "w").write(svg)
-          subprocess.run(["qlmanage", "-t", "-
+          subprocess.run(["qlmanage", "-t", "-s", "1024", "-o", ".", "icon.svg"], check=True)
+          os.rename("icon.svg.png", "Assets.xcassets/AppIcon.appiconset/icon.png")
+          PY
+
+      - name: Install XcodeGen & Generate Project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build Unsigned IPA
+        run: |
+          xcodebuild -project NOIRArk.xcodeproj \
+            -scheme NOIRArk \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+          mkdir -p Payload
+          cp -r "build/Build/Products/Release-iphoneos/NOIR ARK.app" Payload/
+          zip -r NOIR_ARK.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOIR_ARK_IPA
+          path: NOIR_ARK.ipa
