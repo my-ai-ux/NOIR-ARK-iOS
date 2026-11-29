@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Direct AWS Config
 let AWS_DIRECT_URL = "http://13.63.154.6:8080"
