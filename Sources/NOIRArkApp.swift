@@ -48,22 +48,48 @@ struct ModItem: Identifiable {
     let images: [String]
 }
 
-let ALL_MAPS: [(id: String, name: String)] = [
-    ("TheIsland_WP", "The Island (الجزيرة)"),
-    ("ScorchedEarth_WP", "Scorched Earth (الصحراء)"),
-    ("TheCenter_WP", "The Center (السنتر)"),
-    ("Aberration_WP", "Aberration (أبيريشن)"),
-    ("Extinction_WP", "Extinction (إكستنكشن)"),
-    ("Astraeos_WP", "Astraeos (أسترايوس)"),
-    ("Ragnarok_WP", "Ragnarok (راجناروك)"),
-    ("Valguero_WP", "Valguero (فالغيرو)"),
-    ("CrystalIsles_WP", "Crystal Isles (جزر الكريستال)"),
-    ("Fjordur_WP", "Fjordur (فيوردور)"),
-    ("LostIsland_WP", "Lost Island (الجزيرة المفقودة)"),
-    ("Genesis_WP", "Genesis Part 1"),
-    ("Gen2_WP", "Genesis Part 2"),
-    ("Svartalfheim_WP", "Svartalfheim (مود 962796)"),
-    ("BobsMissions_WP", "Club ARK (Bobs Missions)")
+struct ArkMapItem: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let supported: Bool
+    let requiredModId: String?
+    let colors: [Color]
+    let imageUrl: String
+}
+
+// المابات الفعلية المدعومة في ARK: Survival Ascended (عشان ما يضرب السيرفر)
+let ASA_MAPS: [ArkMapItem] = [
+    ArkMapItem(id: "TheIsland_WP", title: "The Island", subtitle: "الجزيرة الكلاسيكية • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.08, green: 0.35, blue: 0.28), Color(red: 0.04, green: 0.14, blue: 0.16)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/The_Island_ASA.jpg/800px-The_Island_ASA.jpg"),
+    ArkMapItem(id: "ScorchedEarth_WP", title: "Scorched Earth", subtitle: "الصحراء الحارقة • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.48, green: 0.25, blue: 0.08), Color(red: 0.18, green: 0.09, blue: 0.04)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Scorched_Earth_ASA.jpg/800px-Scorched_Earth_ASA.jpg"),
+    ArkMapItem(id: "TheCenter_WP", title: "The Center", subtitle: "السنتر والجزر العائمة • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.10, green: 0.28, blue: 0.45), Color(red: 0.05, green: 0.11, blue: 0.20)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/The_Center_ASA.jpg/800px-The_Center_ASA.jpg"),
+    ArkMapItem(id: "Aberration_WP", title: "Aberration", subtitle: "الكهوف المشعة • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.26, green: 0.12, blue: 0.42), Color(red: 0.08, green: 0.05, blue: 0.18)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Aberration_ASA.jpg/800px-Aberration_ASA.jpg"),
+    ArkMapItem(id: "Extinction_WP", title: "Extinction", subtitle: "الأرض المدمرة والتيتان • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.36, green: 0.18, blue: 0.24), Color(red: 0.12, green: 0.07, blue: 0.12)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Extinction_ASA.jpg/800px-Extinction_ASA.jpg"),
+    ArkMapItem(id: "Astraeos_WP", title: "Astraeos", subtitle: "عالم الأساطير اليونانية • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.14, green: 0.32, blue: 0.40), Color(red: 0.06, green: 0.14, blue: 0.18)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Astraeos.jpg/800px-Astraeos.jpg"),
+    ArkMapItem(id: "Ragnarok_WP", title: "Ragnarok", subtitle: "راجناروك • مدعوم في السيرفر", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.18, green: 0.30, blue: 0.22), Color(red: 0.07, green: 0.12, blue: 0.10)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Ragnarok_ASA.jpg/800px-Ragnarok_ASA.jpg"),
+    ArkMapItem(id: "Valguero_WP", title: "Valguero", subtitle: "فالغيرو • مدعوم في السيرفر", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.12, green: 0.34, blue: 0.30), Color(red: 0.05, green: 0.15, blue: 0.14)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Valguero.jpg/800px-Valguero.jpg"),
+    ArkMapItem(id: "Svartalfheim_WP", title: "Svartalfheim", subtitle: "ماب مود • يتطلب تفعيل مود 962796 تلقائياً", supported: true, requiredModId: "962796",
+               colors: [Color(red: 0.34, green: 0.24, blue: 0.12), Color(red: 0.14, green: 0.10, blue: 0.06)],
+               imageUrl: "https://media.forgecdn.net/attachments/760/120/svart1.jpg"),
+    ArkMapItem(id: "BobsMissions_WP", title: "Club ARK", subtitle: "مهام وتحديات Club ARK • مدعوم رسمياً", supported: true, requiredModId: nil,
+               colors: [Color(red: 0.32, green: 0.16, blue: 0.34), Color(red: 0.12, green: 0.06, blue: 0.14)],
+               imageUrl: "https://ark.wiki.gg/images/thumb/Club_ARK.jpg/800px-Club_ARK.jpg")
 ]
 
 let MOD_CATALOG: [ModItem] = [
@@ -77,63 +103,36 @@ let MOD_CATALOG: [ModItem] = [
     ModItem(id: "932365", name: "Custom Dino Levels", size: "4.2 MB", desc: "يرفع احتمالية ظهور الديناصورات البرية بمستويات عالية (130-150).", images: ["https://media.forgecdn.net/attachments/753/880/cdl1.png"])
 ]
 
-// MARK: - Liquid Glass Design System
+// MARK: - Lightweight Fast Liquid Glass System (Zero Lag)
 struct LiquidGlassBackground: View {
     var body: some View {
-        ZStack {
-            Color(red: 0.03, green: 0.03, blue: 0.05).ignoresSafeArea()
-            Circle()
-                .fill(Color.white.opacity(0.10))
-                .frame(width: 340, height: 340)
-                .blur(radius: 100)
-                .offset(x: -110, y: -260)
-            Circle()
-                .fill(Color.cyan.opacity(0.08))
-                .frame(width: 300, height: 300)
-                .blur(radius: 110)
-                .offset(x: 130, y: 120)
-            Circle()
-                .fill(Color.white.opacity(0.06))
-                .frame(width: 260, height: 260)
-                .blur(radius: 90)
-                .offset(x: -90, y: 320)
-        }
+        LinearGradient(
+            colors: [Color(red: 0.07, green: 0.08, blue: 0.11), Color(red: 0.02, green: 0.02, blue: 0.03)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
         .ignoresSafeArea()
     }
 }
 
 struct LiquidGlassCard: ViewModifier {
-    var radius: CGFloat = 26
+    var radius: CGFloat = 24
     var padding: CGFloat = 16
     func body(content: Content) -> some View {
         content
             .padding(padding)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.14), Color.white.opacity(0.02), Color.clear],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-            )
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .stroke(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.45), Color.white.opacity(0.08), Color.white.opacity(0.22)],
+                            colors: [Color.white.opacity(0.35), Color.white.opacity(0.08)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
                         lineWidth: 1
                     )
             )
-            .shadow(color: Color.black.opacity(0.45), radius: 22, x: 0, y: 12)
     }
 }
 
@@ -141,21 +140,161 @@ struct LiquidGlassField: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.vertical, 11)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(Color.white.opacity(0.18), lineWidth: 0.9)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.white.opacity(0.15), lineWidth: 0.8)
             )
     }
 }
 
 extension View {
-    func liquidGlass(radius: CGFloat = 26, padding: CGFloat = 16) -> some View {
+    func liquidGlass(radius: CGFloat = 24, padding: CGFloat = 16) -> some View {
         modifier(LiquidGlassCard(radius: radius, padding: padding))
     }
     func glassField() -> some View {
         modifier(LiquidGlassField())
+    }
+    func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
+// MARK: - Full Server Config Snapshot (For Change Diffing)
+struct ArkConfigSnapshot: Equatable {
+    var sessionName = "NOIR ARK"
+    var serverPass = ""
+    var adminPass = "Admin1234"
+    var mapName = "TheIsland_WP"
+    var maxPlayers = "15"
+    var difficultyOffset = "1.0"
+    var overrideMaxDinoLevel = "150"
+
+    // Rates
+    var taming = "5"
+    var harvest = "3"
+    var harvestHealth = "1"
+    var xp = "3"
+    var matingInterval = "0.2"
+    var eggHatch = "15"
+    var babyMature = "15"
+    var babyFoodConsumption = "1"
+    var babyCuddleInterval = "0.2"
+    var babyImprintScale = "1.5"
+
+    // Day/Night & Survival
+    var dayCycleSpeed = "1"
+    var dayTimeSpeed = "1"
+    var nightTimeSpeed = "1.5"
+    var playerFoodDrain = "0.8"
+    var playerWaterDrain = "0.8"
+    var dinoFoodDrain = "1"
+    var fuelConsumption = "1"
+    var spoilTime = "2"
+    var itemDecomp = "2"
+    var corpseDecomp = "3"
+
+    // Player Stats Per Level
+    var pHealth = "2"
+    var pStamina = "2.5"
+    var pOxygen = "2"
+    var pFood = "2"
+    var pWater = "2"
+    var pWeight = "5"
+    var pMelee = "1.5"
+    var pSpeed = "1.5"
+    var pFortitude = "3"
+    var pCrafting = "2"
+
+    // Dino Stats Per Level
+    var dHealth = "1.5"
+    var dStamina = "2"
+    var dWeight = "5"
+    var dMelee = "1.5"
+    var dSpeed = "1.5"
+
+    // Rules & Toggles
+    var allowCrosshair = true
+    var showMapLoc = true
+    var allowThirdPerson = true
+    var allowCaveFly = true
+    var allowCaveBuild = true
+    var pvpEnabled = false
+    var friendlyFire = false
+    var allowFlyerCarry = true
+    var allowDinoDownloads = true
+    var allowItemDownloads = true
+    var allowCharDownloads = true
+    var disableStructureDecay = true
+    var disableDinoDecay = true
+    var autoUpdateMods = true
+    var activeMods: Set<String> = []
+    var customMods = ""
+
+    func diff(against old: ArkConfigSnapshot) -> [String] {
+        var changes: [String] = []
+        func check(_ title: String, _ a: String, _ b: String) {
+            if a != b { changes.append("• \(title): \(a.isEmpty ? "فارغ" : a) ⬅️ \(b.isEmpty ? "فارغ" : b)") }
+        }
+        func checkBool(_ title: String, _ a: Bool, _ b: Bool) {
+            if a != b { changes.append("• \(title): \(a ? "مفعّل" : "معطّل") ⬅️ \(b ? "مفعّل" : "معطّل")") }
+        }
+        check("اسم السيرفر", old.sessionName, sessionName)
+        check("كلمة سر السيرفر", old.serverPass, serverPass)
+        check("كلمة سر الأدمن", old.adminPass, adminPass)
+        check("الماب (الخريطة)", old.mapName, mapName)
+        check("عدد اللاعبين", old.maxPlayers, maxPlayers)
+        check("صعوبة السيرفر", old.difficultyOffset, difficultyOffset)
+        check("أعلى لفل ديناصور", old.overrideMaxDinoLevel, overrideMaxDinoLevel)
+        check("سرعة الترويض", old.taming, taming)
+        check("سرعة الموارد", old.harvest, harvest)
+        check("صحة الموارد", old.harvestHealth, harvestHealth)
+        check("الخبرة (XP)", old.xp, xp)
+        check("فاصل التزاوج", old.matingInterval, matingInterval)
+        check("تفقيس البيض", old.eggHatch, eggHatch)
+        check("نمو الصغار", old.babyMature, babyMature)
+        check("أكل الصغار", old.babyFoodConsumption, babyFoodConsumption)
+        check("وقت البصمة (Cuddle)", old.babyCuddleInterval, babyCuddleInterval)
+        check("قوة البصمة (Imprint)", old.babyImprintScale, babyImprintScale)
+        check("سرعة اليوم", old.dayCycleSpeed, dayCycleSpeed)
+        check("طول النهار", old.dayTimeSpeed, dayTimeSpeed)
+        check("طول الليل", old.nightTimeSpeed, nightTimeSpeed)
+        check("جوع اللاعب", old.playerFoodDrain, playerFoodDrain)
+        check("عطش اللاعب", old.playerWaterDrain, playerWaterDrain)
+        check("استهلاك الوقود", old.fuelConsumption, fuelConsumption)
+        check("وقت تعفن الأكل", old.spoilTime, spoilTime)
+        check("اختفاء الجثث", old.corpseDecomp, corpseDecomp)
+        check("دم اللاعب", old.pHealth, pHealth)
+        check("ستامينا اللاعب", old.pStamina, pStamina)
+        check("وزن اللاعب", old.pWeight, pWeight)
+        check("دمج اللاعب", old.pMelee, pMelee)
+        check("سرعة اللاعب", old.pSpeed, pSpeed)
+        check("مناعة اللاعب", old.pFortitude, pFortitude)
+        check("تصنيع اللاعب", old.pCrafting, pCrafting)
+        check("دم الديناصور", old.dHealth, dHealth)
+        check("ستامينا الديناصور", old.dStamina, dStamina)
+        check("وزن الديناصور", old.dWeight, dWeight)
+        check("دمج الديناصور", old.dMelee, dMelee)
+        check("سرعة الديناصور", old.dSpeed, dSpeed)
+        checkBool("التصويب (Crosshair)", old.allowCrosshair, allowCrosshair)
+        checkBool("موقع اللاعب بالخريطة", old.showMapLoc, showMapLoc)
+        checkBool("منظور الشخص الثالث", old.allowThirdPerson, allowThirdPerson)
+        checkBool("الطيران بالكهوف", old.allowCaveFly, allowCaveFly)
+        checkBool("البناء بالكهوف", old.allowCaveBuild, allowCaveBuild)
+        checkBool("نظام القتال PvP", old.pvpEnabled, pvpEnabled)
+        checkBool("إصابة الأصدقاء", old.friendlyFire, friendlyFire)
+        checkBool("حمل الديناصورات بالطيران", old.allowFlyerCarry, allowFlyerCarry)
+        checkBool("نقل الديناصورات", old.allowDinoDownloads, allowDinoDownloads)
+        checkBool("نقل الأدوات", old.allowItemDownloads, allowItemDownloads)
+        checkBool("نقل الشخصيات", old.allowCharDownloads, allowCharDownloads)
+        checkBool("منع تحلل المباني", old.disableStructureDecay, disableStructureDecay)
+        checkBool("منع اختفاء الديناصورات", old.disableDinoDecay, disableDinoDecay)
+        checkBool("تحديث المودات تلقائياً", old.autoUpdateMods, autoUpdateMods)
+        if old.activeMods != activeMods || old.customMods != customMods {
+            changes.append("• تم تعديل قائمة المودات المثبتة")
+        }
+        return changes
     }
 }
 
@@ -170,31 +309,18 @@ class ArkStore: ObservableObject {
     @Published var status = ServerStatus()
     @Published var logsText = "اضغط تحديث لعرض سجل السيرفر الحي..."
     @Published var toastMessage: String?
-    @Published var isLoading = false
 
-    @Published var sessionName = "NOIR ARK"
-    @Published var serverPass = ""
-    @Published var adminPass = "Admin1234"
-    @Published var mapName = "TheIsland_WP"
-    @Published var maxPlayers = "15"
-    @Published var taming = "5"
-    @Published var harvest = "3"
-    @Published var xp = "3"
-    @Published var hatch = "15"
-    @Published var mature = "15"
-    @Published var pHealth = "2"
-    @Published var pStamina = "2.5"
-    @Published var pWeight = "5"
-    @Published var pMelee = "1.5"
-    @Published var dHealth = "1.5"
-    @Published var dWeight = "5"
-    @Published var dMelee = "1.5"
-    @Published var allowCrosshair = true
-    @Published var showMapLoc = true
-    @Published var allowCaveFly = true
-    @Published var pvpEnabled = false
-    @Published var activeMods: Set<String> = []
-    @Published var customMods = ""
+    @Published var cfg = ArkConfigSnapshot()
+    @Published var savedCfg = ArkConfigSnapshot()
+    @Published var pendingChanges: [String] = []
+    @Published var showConfirmSheet = false
+
+    private let session: URLSession = {
+        let conf = URLSessionConfiguration.default
+        conf.timeoutIntervalForRequest = 12
+        conf.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: conf)
+    }()
 
     init() {
         if let data = assistantsJSON.data(using: .utf8),
@@ -213,11 +339,11 @@ class ArkStore: ObservableObject {
     func haptic() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
 
     func showToast(_ msg: String) {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { toastMessage = msg }
+        withAnimation(.easeOut(duration: 0.2)) { toastMessage = msg }
         Task {
-            try? await Task.sleep(nanoseconds: 2_800_000_000)
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
             if toastMessage == msg {
-                withAnimation { toastMessage = nil }
+                withAnimation(.easeIn(duration: 0.2)) { toastMessage = nil }
             }
         }
     }
@@ -226,25 +352,25 @@ class ArkStore: ObservableObject {
         guard let url = URL(string: AWS_DIRECT_URL + path) else { throw URLError(.badURL) }
         var req = URLRequest(url: url)
         req.httpMethod = method
-        req.timeoutInterval = 15
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(AWS_API_SECRET, forHTTPHeaderField: "x-api-secret")
         if let body { req.httpBody = try JSONSerialization.data(withJSONObject: body) }
-        let (data, res) = try await URLSession.shared.data(for: req)
+        let (data, res) = try await session.data(for: req)
         if let http = res as? HTTPURLResponse, http.statusCode >= 400 {
-            throw NSError(domain: "API", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطأ في الاتصال بالسيرفر (\(http.statusCode))"])
+            throw NSError(domain: "API", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطأ من السيرفر (\(http.statusCode))"])
         }
         return data
     }
 
     func login(code: String) async {
+        hideKeyboard()
         let clean = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
 
         if clean == OWNER_LOGIN_CODE {
             token = clean
             user = PanelUser(name: "المالك (Owner)", role: "owner", perms: UserPerms(all: true))
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { isLoggedIn = true }
+            isLoggedIn = true
             haptic()
             await refreshStatus()
             return
@@ -253,7 +379,7 @@ class ArkStore: ObservableObject {
         if let found = assistants.first(where: { $0.code == clean }) {
             token = clean
             user = PanelUser(name: found.name, role: "assistant", perms: found.perms)
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { isLoggedIn = true }
+            isLoggedIn = true
             haptic()
             await refreshStatus()
             return
@@ -266,7 +392,7 @@ class ArkStore: ObservableObject {
     func logout() {
         haptic()
         token = ""
-        withAnimation { isLoggedIn = false }
+        isLoggedIn = false
         user = nil
     }
 
@@ -275,15 +401,43 @@ class ArkStore: ObservableObject {
             let data = try await request("/status")
             let s = try JSONDecoder().decode(ServerStatus.self, from: data)
             status = s
-            if let name = s.server, !name.isEmpty { sessionName = name }
-            if let map = s.map_name, !map.isEmpty { mapName = map }
+            if let name = s.server, !name.isEmpty {
+                cfg.sessionName = name
+                savedCfg.sessionName = name
+            }
+            if let map = s.map_name, !map.isEmpty {
+                cfg.mapName = map
+                savedCfg.mapName = map
+            }
             let ids = (s.mod_ids ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            activeMods = Set(ids)
             let catalogIds = Set(MOD_CATALOG.map { $0.id })
-            customMods = ids.filter { !catalogIds.contains($0) }.joined(separator: ",")
+            cfg.activeMods = Set(ids.filter { catalogIds.contains($0) })
+            cfg.customMods = ids.filter { !catalogIds.contains($0) }.joined(separator: ",")
+            savedCfg.activeMods = cfg.activeMods
+            savedCfg.customMods = cfg.customMods
         } catch {
-            showToast("تعذر الاتصال بسيرفر AWS")
+            showToast("تعذر تحديث حالة السيرفر")
         }
+    }
+
+    func selectMap(_ map: ArkMapItem) {
+        haptic()
+        cfg.mapName = map.id
+        if let reqMod = map.requiredModId {
+            var extras = cfg.customMods.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if !extras.contains(reqMod) {
+                extras.append(reqMod)
+                cfg.customMods = extras.joined(separator: ",")
+            }
+        }
+        showToast("تم اختيار \(map.title) — اضغط حفظ وتطبيق بالأسفل")
+    }
+
+    func prepareSaveReview() {
+        hideKeyboard()
+        haptic()
+        pendingChanges = cfg.diff(against: savedCfg)
+        showConfirmSheet = true
     }
 
     func power(_ action: String) async {
@@ -310,45 +464,88 @@ class ArkStore: ObservableObject {
         }
     }
 
-    func applyAll() async {
+    func applyAllConfirmed() async {
+        showConfirmSheet = false
         haptic()
-        showToast("جاري حفظ الإعدادات وإعادة تشغيل السيرفر...")
-        let extra = customMods.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let allMods = Array(activeMods.union(extra)).joined(separator: ",")
+        showToast("جاري حفظ التعديلات وإعادة تشغيل السيرفر...")
+        let extra = cfg.customMods.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let allMods = Array(cfg.activeMods.union(extra)).joined(separator: ",")
+
         let gameIni = """
         [/script/shootergame.shootergamemode]
-        EggHatchSpeedMultiplier=\(hatch)
-        BabyMatureSpeedMultiplier=\(mature)
-        PerLevelStatsMultiplier_Player[0]=\(pHealth)
-        PerLevelStatsMultiplier_Player[1]=\(pStamina)
-        PerLevelStatsMultiplier_Player[7]=\(pWeight)
-        PerLevelStatsMultiplier_Player[8]=\(pMelee)
-        PerLevelStatsMultiplier_DinoTamed[0]=\(dHealth)
-        PerLevelStatsMultiplier_DinoTamed[7]=\(dWeight)
-        PerLevelStatsMultiplier_DinoTamed[8]=\(dMelee)
+        MatingIntervalMultiplier=\(cfg.matingInterval)
+        EggHatchSpeedMultiplier=\(cfg.eggHatch)
+        BabyMatureSpeedMultiplier=\(cfg.babyMature)
+        BabyFoodConsumptionSpeedMultiplier=\(cfg.babyFoodConsumption)
+        BabyCuddleIntervalMultiplier=\(cfg.babyCuddleInterval)
+        BabyImprintAmountMultiplier=\(cfg.babyImprintScale)
+        FuelConsumptionIntervalMultiplier=\(cfg.fuelConsumption)
+        GlobalSpoilingTimeMultiplier=\(cfg.spoilTime)
+        GlobalItemDecompositionTimeMultiplier=\(cfg.itemDecomp)
+        GlobalCorpseDecompositionTimeMultiplier=\(cfg.corpseDecomp)
+        bPvEAllowTribeWar=True
+        bDisableStructurePlacementCollision=True
+        PerLevelStatsMultiplier_Player[0]=\(cfg.pHealth)
+        PerLevelStatsMultiplier_Player[1]=\(cfg.pStamina)
+        PerLevelStatsMultiplier_Player[3]=\(cfg.pOxygen)
+        PerLevelStatsMultiplier_Player[4]=\(cfg.pFood)
+        PerLevelStatsMultiplier_Player[5]=\(cfg.pWater)
+        PerLevelStatsMultiplier_Player[7]=\(cfg.pWeight)
+        PerLevelStatsMultiplier_Player[8]=\(cfg.pMelee)
+        PerLevelStatsMultiplier_Player[9]=\(cfg.pSpeed)
+        PerLevelStatsMultiplier_Player[10]=\(cfg.pFortitude)
+        PerLevelStatsMultiplier_Player[11]=\(cfg.pCrafting)
+        PerLevelStatsMultiplier_DinoTamed[0]=\(cfg.dHealth)
+        PerLevelStatsMultiplier_DinoTamed[1]=\(cfg.dStamina)
+        PerLevelStatsMultiplier_DinoTamed[7]=\(cfg.dWeight)
+        PerLevelStatsMultiplier_DinoTamed[8]=\(cfg.dMelee)
+        PerLevelStatsMultiplier_DinoTamed[9]=\(cfg.dSpeed)
         """
+
         let payload: [String: Any] = [
-            "session_name": sessionName,
-            "server_password": serverPass,
-            "admin_password": adminPass,
-            "map_name": mapName,
-            "max_players": Int(maxPlayers) ?? 15,
+            "session_name": cfg.sessionName,
+            "server_password": cfg.serverPass,
+            "admin_password": cfg.adminPass,
+            "map_name": cfg.mapName,
+            "max_players": Int(cfg.maxPlayers) ?? 15,
             "mod_ids": allMods,
             "gus_settings": [
-                "TamingSpeedMultiplier": taming,
-                "HarvestAmountMultiplier": harvest,
-                "XPMultiplier": xp,
-                "ServerCrosshair": allowCrosshair ? "True" : "False",
-                "ShowMapPlayerLocation": showMapLoc ? "True" : "False",
-                "ForceAllowCaveFlyers": allowCaveFly ? "True" : "False",
-                "ServerPVE": pvpEnabled ? "False" : "True"
+                "DifficultyOffset": cfg.difficultyOffset,
+                "OverrideOfficialDifficulty": String((Double(cfg.overrideMaxDinoLevel) ?? 150.0) / 30.0),
+                "TamingSpeedMultiplier": cfg.taming,
+                "HarvestAmountMultiplier": cfg.harvest,
+                "HarvestHealthMultiplier": cfg.harvestHealth,
+                "XPMultiplier": cfg.xp,
+                "DayCycleSpeedScale": cfg.dayCycleSpeed,
+                "DayTimeSpeedScale": cfg.dayTimeSpeed,
+                "NightTimeSpeedScale": cfg.nightTimeSpeed,
+                "PlayerCharacterFoodDrainMultiplier": cfg.playerFoodDrain,
+                "PlayerCharacterWaterDrainMultiplier": cfg.playerWaterDrain,
+                "DinoCharacterFoodDrainMultiplier": cfg.dinoFoodDrain,
+                "ServerCrosshair": cfg.allowCrosshair ? "True" : "False",
+                "ShowMapPlayerLocation": cfg.showMapLoc ? "True" : "False",
+                "AllowThirdPersonPlayer": cfg.allowThirdPerson ? "True" : "False",
+                "ForceAllowCaveFlyers": cfg.allowCaveFly ? "True" : "False",
+                "AllowCaveBuildingPvE": cfg.allowCaveBuild ? "True" : "False",
+                "ServerPVE": cfg.pvpEnabled ? "False" : "True",
+                "bDisableFriendlyFire": cfg.friendlyFire ? "False" : "True",
+                "AllowFlyerCarryPvE": cfg.allowFlyerCarry ? "True" : "False",
+                "NoTributeDownloads": cfg.allowDinoDownloads ? "False" : "True",
+                "PreventDownloadDinos": cfg.allowDinoDownloads ? "False" : "True",
+                "PreventDownloadItems": cfg.allowItemDownloads ? "False" : "True",
+                "PreventDownloadSurvivors": cfg.allowCharDownloads ? "False" : "True",
+                "DisableStructureDecayPvE": cfg.disableStructureDecay ? "True" : "False",
+                "DisableDinoDecayPvE": cfg.disableDinoDecay ? "True" : "False",
+                "AutoUpdateMods": cfg.autoUpdateMods ? "True" : "False"
             ],
             "game_ini_text": gameIni,
             "apply_and_restart": true
         ]
+
         do {
             _ = try await request("/apply-all", method: "POST", body: payload)
-            showToast("تم التطبيق وإعادة التشغيل بنجاح!")
+            savedCfg = cfg
+            showToast("تم حفظ وتطبيق جميع التعديلات بنجاح!")
             await refreshStatus()
         } catch {
             showToast(error.localizedDescription)
@@ -356,6 +553,7 @@ class ArkStore: ObservableObject {
     }
 
     func saveAssistants() {
+        hideKeyboard()
         if let encoded = try? JSONEncoder().encode(assistants),
            let str = String(data: encoded, encoding: .utf8) {
             assistantsJSON = str
@@ -372,23 +570,35 @@ struct NOIRArkApp: App {
         WindowGroup {
             ZStack(alignment: .top) {
                 LiquidGlassBackground()
+                    .onTapGesture { hideKeyboard() }
+
                 if store.isLoggedIn {
                     MainGlassShell(store: store)
                 } else {
                     LoginGlassView(store: store)
                 }
+
                 if let msg = store.toastMessage {
                     Text(msg)
                         .font(.footnote.weight(.bold))
                         .foregroundColor(.white)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 11)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.5), radius: 14, y: 6)
-                        .padding(.top, 12)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .padding(.top, 10)
                 }
+            }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("تم") { hideKeyboard() }
+                        .font(.headline.bold())
+                        .foregroundColor(.white)
+                }
+            }
+            .sheet(isPresented: $store.showConfirmSheet) {
+                ConfirmChangesSheet(store: store)
             }
             .environment(\.layoutDirection, .rightToLeft)
             .preferredColorScheme(.dark)
@@ -396,6 +606,65 @@ struct NOIRArkApp: App {
                 if !store.token.isEmpty { await store.login(code: store.token) }
             }
         }
+    }
+}
+
+// MARK: - Confirm Changes Sheet (Diff Review)
+struct ConfirmChangesSheet: View {
+    @ObservedObject var store: ArkStore
+    var body: some View {
+        ZStack {
+            LiquidGlassBackground()
+            VStack(spacing: 16) {
+                HStack {
+                    Text("مراجعة التعديلات قبل الحفظ")
+                        .font(.title3.weight(.black))
+                    Spacer()
+                    Button("إلغاء") { store.showConfirmSheet = false }
+                        .font(.subheadline.bold())
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+                .padding(.top, 12)
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if store.pendingChanges.isEmpty {
+                            Text("لم تقم بتغيير أي قيمة جديدة، هل تريد إعادة تطبيق الإعدادات الحالية وإعادة تشغيل السيرفر؟")
+                                .font(.subheadline)
+                                .foregroundColor(.white.opacity(0.8))
+                        } else {
+                            Text("التعديلات التي سيتم تطبيقها على السيرفر:")
+                                .font(.caption.bold())
+                                .foregroundColor(.green)
+                            ForEach(store.pendingChanges, id: \.self) { line in
+                                Text(line)
+                                    .font(.subheadline)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(10)
+                                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Button {
+                    Task { await store.applyAllConfirmed() }
+                } label: {
+                    Text("تأكيد وحفظ وتشغيل السيرفر")
+                        .font(.headline.bold())
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(.white, in: Capsule())
+                }
+                .padding(.bottom, 10)
+            }
+            .padding(.horizontal, 18)
+        }
+        .presentationDetents([.medium, .large])
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
@@ -407,15 +676,9 @@ struct LoginGlassView: View {
         VStack {
             Spacer()
             VStack(spacing: 22) {
-                ZStack {
-                    Circle()
-                        .fill(.ultraThinMaterial)
-                        .frame(width: 82, height: 82)
-                        .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.2))
-                    Image(systemName: "shield.lefthalf.filled")
-                        .font(.system(size: 36))
-                        .foregroundStyle(.white)
-                }
+                Image(systemName: "shield.lefthalf.filled")
+                    .font(.system(size: 46))
+                    .foregroundStyle(.white)
                 VStack(spacing: 6) {
                     Text("NOIR ARK")
                         .font(.system(size: 32, weight: .black, design: .rounded))
@@ -436,10 +699,9 @@ struct LoginGlassView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(.white, in: Capsule())
-                        .shadow(color: .white.opacity(0.25), radius: 12, y: 4)
                 }
             }
-            .liquidGlass(radius: 32, padding: 28)
+            .liquidGlass(radius: 30, padding: 26)
             .padding(22)
             Spacer()
         }
@@ -470,7 +732,6 @@ enum ArkTab: String, CaseIterable {
 struct MainGlassShell: View {
     @ObservedObject var store: ArkStore
     @State private var selectedTab: ArkTab = .home
-    @Namespace private var tabNS
 
     var visibleTabs: [ArkTab] {
         var tabs: [ArkTab] = [.home]
@@ -496,40 +757,24 @@ struct MainGlassShell: View {
                 ForEach(visibleTabs, id: \.self) { tab in
                     let active = selectedTab == tab
                     Button {
+                        hideKeyboard()
                         store.haptic()
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.78)) {
-                            selectedTab = tab
-                        }
+                        selectedTab = tab
                     } label: {
                         VStack(spacing: 3) {
-                            Image(systemName: tab.icon)
-                                .font(.system(size: 17, weight: .semibold))
-                            Text(tab.title)
-                                .font(.system(size: 10, weight: .bold))
+                            Image(systemName: tab.icon).font(.system(size: 16, weight: .semibold))
+                            Text(tab.title).font(.system(size: 10, weight: .bold))
                         }
-                        .foregroundColor(active ? .black : .white.opacity(0.7))
+                        .foregroundColor(active ? .black : .white.opacity(0.75))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
-                        .background {
-                            if active {
-                                Capsule()
-                                    .fill(.white)
-                                    .matchedGeometryEffect(id: "GLASS_TAB", in: tabNS)
-                                    .shadow(color: .white.opacity(0.35), radius: 10)
-                            }
-                        }
+                        .background(active ? Color.white : Color.clear, in: Capsule())
                     }
                 }
             }
             .padding(6)
             .background(.ultraThinMaterial, in: Capsule())
-            .overlay(
-                Capsule().stroke(
-                    LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    lineWidth: 1
-                )
-            )
-            .shadow(color: .black.opacity(0.55), radius: 20, y: 10)
+            .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 1))
             .padding(.horizontal, 18)
             .padding(.bottom, 8)
         }
@@ -541,15 +786,12 @@ struct DashboardGlassView: View {
     @ObservedObject var store: ArkStore
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
+            VStack(spacing: 14) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("NOIR ARK")
-                            .font(.title2.weight(.black))
-                            .tracking(1.5)
+                        Text("NOIR ARK").font(.title2.weight(.black)).tracking(1.5)
                         Text("\(store.user?.name ?? "") • 13.63.154.6:7777")
-                            .font(.caption)
-                            .foregroundColor(.white.opacity(0.6))
+                            .font(.caption).foregroundColor(.white.opacity(0.6))
                     }
                     Spacer()
                     HStack(spacing: 8) {
@@ -558,7 +800,6 @@ struct DashboardGlassView: View {
                                 .font(.subheadline.bold())
                                 .padding(10)
                                 .background(.ultraThinMaterial, in: Circle())
-                                .overlay(Circle().stroke(Color.white.opacity(0.25), lineWidth: 1))
                         }
                         Button { store.logout() } label: {
                             Image(systemName: "rectangle.portrait.and.arrow.right")
@@ -566,7 +807,6 @@ struct DashboardGlassView: View {
                                 .foregroundColor(.red)
                                 .padding(10)
                                 .background(.ultraThinMaterial, in: Circle())
-                                .overlay(Circle().stroke(Color.red.opacity(0.35), lineWidth: 1))
                         }
                     }
                 }
@@ -580,27 +820,22 @@ struct DashboardGlassView: View {
                     }
                     Spacer()
                     HStack(spacing: 6) {
-                        Circle()
-                            .fill(store.status.online == true ? Color.green : Color.red)
-                            .frame(width: 9, height: 9)
-                            .shadow(color: store.status.online == true ? .green : .red, radius: 6)
-                        Text(store.status.online == true ? "شغال ONLINE" : "متوقف")
-                            .font(.caption.bold())
+                        Circle().fill(store.status.online == true ? Color.green : Color.red).frame(width: 9, height: 9)
+                        Text(store.status.online == true ? "شغال ONLINE" : "متوقف").font(.caption.bold())
                     }
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Color.white.opacity(0.08), in: Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.2), lineWidth: 1))
                 }
                 .liquidGlass()
 
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Label("الرام RAM", systemImage: "memorychip").font(.caption).foregroundColor(.white.opacity(0.65))
                         Text(String(format: "%.1f / %.1f GB", store.status.ram_used_gb ?? 0, store.status.ram_total_gb ?? 0))
                             .font(.title3.weight(.heavy))
                     }.frame(maxWidth: .infinity, alignment: .leading).liquidGlass()
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Label("المعالج CPU", systemImage: "gauge.medium").font(.caption).foregroundColor(.white.opacity(0.65))
                         Text(String(format: "%.0f%%", store.status.cpu_percent ?? 0))
                             .font(.title3.weight(.heavy))
@@ -608,7 +843,7 @@ struct DashboardGlassView: View {
                 }
 
                 if store.can({ $0.power }) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 10) {
                         Text("التحكم السريع بالسيرفر").font(.headline)
                         HStack(spacing: 10) {
                             GlassActionButton(title: "تشغيل", icon: "play.fill", tint: .green) { Task { await store.power("start") } }
@@ -634,10 +869,9 @@ struct DashboardGlassView: View {
                                 .foregroundColor(.white.opacity(0.75))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(height: 170)
+                        .frame(height: 165)
                         .padding(12)
                         .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 16))
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.12)))
                         .environment(\.layoutDirection, .leftToRight)
                     }.liquidGlass()
                 }
@@ -661,80 +895,179 @@ struct GlassActionButton: View {
             }
             .foregroundColor(tint)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(tint.opacity(0.35), lineWidth: 1))
+            .padding(.vertical, 13)
+            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(tint.opacity(0.35), lineWidth: 1))
         }
     }
 }
 
-// MARK: - Settings Glass View
+// MARK: - Complete Settings + Visual Map Cards
 struct SettingsGlassView: View {
     @ObservedObject var store: ArkStore
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
-                Text("الإعدادات والمابات")
-                    .font(.title2.weight(.black))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
+                HStack {
+                    Text("الإعدادات والمابات").font(.title2.weight(.black))
+                    Spacer()
+                    Button("إخفاء الكيبورد") { hideKeyboard() }
+                        .font(.caption.bold())
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Color.white.opacity(0.12), in: Capsule())
+                }
+                .padding(.top, 8)
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("العالم واختيار الماب (15 ماب)").font(.headline)
-                    GlassInputRow(label: "اسم السيرفر", text: $store.sessionName)
-                    GlassInputRow(label: "كلمة سر اللاعبين (فارغ = عام)", text: $store.serverPass)
-                    GlassInputRow(label: "كلمة سر الأدمن", text: $store.adminPass)
-                    HStack {
-                        Text("الماب").font(.subheadline).foregroundColor(.white.opacity(0.75))
-                        Spacer()
-                        Picker("الماب", selection: $store.mapName) {
-                            ForEach(ALL_MAPS, id: \.id) { m in Text(m.name).tag(m.id) }
-                        }.tint(.white)
-                    }.glassField()
-                    GlassInputRow(label: "الحد الأقصى للاعبين", text: $store.maxPlayers, numeric: true)
-                }.liquidGlass()
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("السرعات والتفقيس").font(.headline)
-                    GlassInputRow(label: "سرعة الترويض (Taming)", text: $store.taming, numeric: true)
-                    GlassInputRow(label: "الموارد (Harvest)", text: $store.harvest, numeric: true)
-                    GlassInputRow(label: "الخبرة (XP)", text: $store.xp, numeric: true)
-                    GlassInputRow(label: "تفقيس البيض (Egg Hatch)", text: $store.hatch, numeric: true)
-                    GlassInputRow(label: "نمو الصغار (Baby Mature)", text: $store.mature, numeric: true)
-                }.liquidGlass()
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("نقاط اللاعب والديناصور لكل لفل").font(.headline)
-                    GlassInputRow(label: "دم اللاعب", text: $store.pHealth, numeric: true)
-                    GlassInputRow(label: "ستامينا اللاعب", text: $store.pStamina, numeric: true)
-                    GlassInputRow(label: "وزن اللاعب", text: $store.pWeight, numeric: true)
-                    GlassInputRow(label: "دمج اللاعب", text: $store.pMelee, numeric: true)
-                    GlassInputRow(label: "دم الديناصور", text: $store.dHealth, numeric: true)
-                    GlassInputRow(label: "وزن الديناصور", text: $store.dWeight, numeric: true)
-                    GlassInputRow(label: "دمج الديناصور", text: $store.dMelee, numeric: true)
-                }.liquidGlass()
-
+                // Visual Map Cards Section
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("القوانين").font(.headline)
-                    Toggle("التصويب (Crosshair)", isOn: $store.allowCrosshair).tint(.green)
-                    Divider().background(Color.white.opacity(0.1))
-                    Toggle("موقع اللاعب على الخريطة", isOn: $store.showMapLoc).tint(.green)
-                    Divider().background(Color.white.opacity(0.1))
-                    Toggle("الطيران داخل الكهوف", isOn: $store.allowCaveFly).tint(.green)
-                    Divider().background(Color.white.opacity(0.1))
-                    Toggle("تفعيل القتال (PvP)", isOn: $store.pvpEnabled).tint(.red)
+                    Text("اختيار الماب (المابات المدعومة فقط)").font(.headline)
+                    Text("اختر الماب المناسب — لن يتم تطبيقه حتى تضغط زر الحفظ بالأسفل").font(.caption).foregroundColor(.white.opacity(0.6))
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(ASA_MAPS) { map in
+                                let isSelected = store.cfg.mapName == map.id
+                                Button {
+                                    store.selectMap(map)
+                                } label: {
+                                    ZStack(alignment: .bottomLeading) {
+                                        LinearGradient(colors: map.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                                        AsyncImage(url: URL(string: map.imageUrl)) { img in
+                                            img.resizable().scaledToFill()
+                                        } placeholder: {
+                                            Color.clear
+                                        }
+                                        LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            HStack {
+                                                Spacer()
+                                                if isSelected {
+                                                    Text("مختار ✓")
+                                                        .font(.caption2.bold())
+                                                        .foregroundColor(.black)
+                                                        .padding(.horizontal, 10).padding(.vertical, 4)
+                                                        .background(.white, in: Capsule())
+                                                }
+                                            }
+                                            Spacer()
+                                            Text(map.title)
+                                                .font(.title3.weight(.black))
+                                                .foregroundColor(.white)
+                                            Text(map.subtitle)
+                                                .font(.caption2)
+                                                .foregroundColor(.white.opacity(0.8))
+                                                .lineLimit(1)
+                                        }
+                                        .padding(14)
+                                    }
+                                    .frame(width: 245, height: 145)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                            .stroke(isSelected ? Color.green : Color.white.opacity(0.22), lineWidth: isSelected ? 2.5 : 1)
+                                    )
+                                }
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }.liquidGlass()
+
+                // 1. General & Difficulty
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("الهوية والصعوبة").font(.headline)
+                    GlassInputRow(label: "اسم السيرفر", text: $store.cfg.sessionName)
+                    GlassInputRow(label: "كلمة سر اللاعبين (فارغ = عام)", text: $store.cfg.serverPass)
+                    GlassInputRow(label: "كلمة سر الأدمن", text: $store.cfg.adminPass)
+                    GlassInputRow(label: "الحد الأقصى للاعبين", text: $store.cfg.maxPlayers, numeric: true)
+                    GlassInputRow(label: "صعوبة العالم (DifficultyOffset)", text: $store.cfg.difficultyOffset, numeric: true)
+                    GlassInputRow(label: "أعلى لفل ديناصور بري (مثال 150)", text: $store.cfg.overrideMaxDinoLevel, numeric: true)
+                }.liquidGlass()
+
+                // 2. Rates & Breeding
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("سرعات الترويض والموارد والتفريخ").font(.headline)
+                    GlassInputRow(label: "سرعة الترويض (Taming)", text: $store.cfg.taming, numeric: true)
+                    GlassInputRow(label: "تجميع الموارد (Harvest)", text: $store.cfg.harvest, numeric: true)
+                    GlassInputRow(label: "صحة الموارد (Harvest Health)", text: $store.cfg.harvestHealth, numeric: true)
+                    GlassInputRow(label: "الخبرة (XP)", text: $store.cfg.xp, numeric: true)
+                    GlassInputRow(label: "فاصل التزاوج (Mating Interval)", text: $store.cfg.matingInterval, numeric: true)
+                    GlassInputRow(label: "سرعة تفقيس البيض (Egg Hatch)", text: $store.cfg.eggHatch, numeric: true)
+                    GlassInputRow(label: "سرعة نمو الصغار (Baby Mature)", text: $store.cfg.babyMature, numeric: true)
+                    GlassInputRow(label: "استهلاك أكل الصغار", text: $store.cfg.babyFoodConsumption, numeric: true)
+                    GlassInputRow(label: "وقت طلب البصمة (Cuddle)", text: $store.cfg.babyCuddleInterval, numeric: true)
+                    GlassInputRow(label: "قوة البصمة (Imprint Scale)", text: $store.cfg.babyImprintScale, numeric: true)
+                }.liquidGlass()
+
+                // 3. Survival & Environment
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("الوقت والبقاء والتحلل").font(.headline)
+                    GlassInputRow(label: "سرعة دورة اليوم", text: $store.cfg.dayCycleSpeed, numeric: true)
+                    GlassInputRow(label: "طول النهار", text: $store.cfg.dayTimeSpeed, numeric: true)
+                    GlassInputRow(label: "طول الليل", text: $store.cfg.nightTimeSpeed, numeric: true)
+                    GlassInputRow(label: "جوع اللاعب", text: $store.cfg.playerFoodDrain, numeric: true)
+                    GlassInputRow(label: "عطش اللاعب", text: $store.cfg.playerWaterDrain, numeric: true)
+                    GlassInputRow(label: "جوع الديناصور", text: $store.cfg.dinoFoodDrain, numeric: true)
+                    GlassInputRow(label: "استهلاك الوقود", text: $store.cfg.fuelConsumption, numeric: true)
+                    GlassInputRow(label: "وقت تعفن الأكل", text: $store.cfg.spoilTime, numeric: true)
+                    GlassInputRow(label: "اختفاء الأغراض المرمية", text: $store.cfg.itemDecomp, numeric: true)
+                    GlassInputRow(label: "اختفاء الجثث", text: $store.cfg.corpseDecomp, numeric: true)
+                }.liquidGlass()
+
+                // 4. Player Stats
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("نقاط اللاعب لكل لفل").font(.headline)
+                    GlassInputRow(label: "دم اللاعب (Health)", text: $store.cfg.pHealth, numeric: true)
+                    GlassInputRow(label: "ستامينا اللاعب (Stamina)", text: $store.cfg.pStamina, numeric: true)
+                    GlassInputRow(label: "أكسجين اللاعب (Oxygen)", text: $store.cfg.pOxygen, numeric: true)
+                    GlassInputRow(label: "أكل اللاعب (Food)", text: $store.cfg.pFood, numeric: true)
+                    GlassInputRow(label: "ماء اللاعب (Water)", text: $store.cfg.pWater, numeric: true)
+                    GlassInputRow(label: "وزن اللاعب (Weight)", text: $store.cfg.pWeight, numeric: true)
+                    GlassInputRow(label: "دمج اللاعب (Melee)", text: $store.cfg.pMelee, numeric: true)
+                    GlassInputRow(label: "سرعة اللاعب (Speed)", text: $store.cfg.pSpeed, numeric: true)
+                    GlassInputRow(label: "مناعة اللاعب (Fortitude)", text: $store.cfg.pFortitude, numeric: true)
+                    GlassInputRow(label: "سرعة التصنيع (Crafting)", text: $store.cfg.pCrafting, numeric: true)
+                }.liquidGlass()
+
+                // 5. Dino Stats
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("نقاط الديناصور المروّض لكل لفل").font(.headline)
+                    GlassInputRow(label: "دم الديناصور", text: $store.cfg.dHealth, numeric: true)
+                    GlassInputRow(label: "ستامينا الديناصور", text: $store.cfg.dStamina, numeric: true)
+                    GlassInputRow(label: "وزن الديناصور", text: $store.cfg.dWeight, numeric: true)
+                    GlassInputRow(label: "دمج الديناصور", text: $store.cfg.dMelee, numeric: true)
+                    GlassInputRow(label: "سرعة الديناصور", text: $store.cfg.dSpeed, numeric: true)
+                }.liquidGlass()
+
+                // 6. All Rules & Toggles
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("جميع قوانين السيرفر").font(.headline)
+                    Toggle("التصويب (Crosshair)", isOn: $store.cfg.allowCrosshair).tint(.green)
+                    Toggle("موقع اللاعب على الخريطة", isOn: $store.cfg.showMapLoc).tint(.green)
+                    Toggle("منظور الشخص الثالث", isOn: $store.cfg.allowThirdPerson).tint(.green)
+                    Toggle("الطيران داخل الكهوف", isOn: $store.cfg.allowCaveFly).tint(.green)
+                    Toggle("البناء داخل الكهوف", isOn: $store.cfg.allowCaveBuild).tint(.green)
+                    Toggle("حمل الديناصورات بالطيران", isOn: $store.cfg.allowFlyerCarry).tint(.green)
+                    Toggle("تفعيل القتال (PvP)", isOn: $store.cfg.pvpEnabled).tint(.red)
+                    Toggle("إصابة الأصدقاء (Friendly Fire)", isOn: $store.cfg.friendlyFire).tint(.red)
+                    Toggle("السماح بنقل الديناصورات", isOn: $store.cfg.allowDinoDownloads).tint(.green)
+                    Toggle("السماح بنقل الأدوات", isOn: $store.cfg.allowItemDownloads).tint(.green)
+                    Toggle("السماح بنقل الشخصيات", isOn: $store.cfg.allowCharDownloads).tint(.green)
+                    Toggle("منع تحلل المباني (No Decay)", isOn: $store.cfg.disableStructureDecay).tint(.green)
+                    Toggle("منع اختفاء الديناصورات", isOn: $store.cfg.disableDinoDecay).tint(.green)
+                    Toggle("تحديث المودات تلقائياً", isOn: $store.cfg.autoUpdateMods).tint(.green)
                 }.liquidGlass()
 
                 Button {
-                    Task { await store.applyAll() }
+                    store.prepareSaveReview()
                 } label: {
-                    Text("حفظ وتطبيق جميع الإعدادات على السيرفر")
+                    Text("مراجعة التعديلات وحفظها على السيرفر")
                         .font(.headline.bold())
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(.white, in: Capsule())
-                        .shadow(color: .white.opacity(0.25), radius: 12)
                 }
             }
             .padding(.horizontal, 16)
@@ -749,12 +1082,12 @@ struct GlassInputRow: View {
     var numeric: Bool = false
     var body: some View {
         HStack {
-            Text(label).font(.subheadline).foregroundColor(.white.opacity(0.75))
+            Text(label).font(.subheadline).foregroundColor(.white.opacity(0.8))
             Spacer()
             TextField("", text: $text)
                 .keyboardType(numeric ? .decimalPad : .default)
                 .multilineTextAlignment(.leading)
-                .frame(width: numeric ? 80 : 150)
+                .frame(width: numeric ? 75 : 145)
         }
         .glassField()
     }
@@ -779,7 +1112,7 @@ struct ModsGlassView: View {
                         } placeholder: {
                             Color.white.opacity(0.06)
                         }
-                        .frame(height: 150).clipped().cornerRadius(18)
+                        .frame(height: 145).clipped().cornerRadius(16)
 
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
@@ -788,10 +1121,10 @@ struct ModsGlassView: View {
                             }
                             Spacer()
                             Toggle("", isOn: Binding(
-                                get: { store.activeMods.contains(mod.id) },
+                                get: { store.cfg.activeMods.contains(mod.id) },
                                 set: { on in
                                     store.haptic()
-                                    if on { store.activeMods.insert(mod.id) } else { store.activeMods.remove(mod.id) }
+                                    if on { store.cfg.activeMods.insert(mod.id) } else { store.cfg.activeMods.remove(mod.id) }
                                 }
                             )).labelsHidden().tint(.green)
                         }
@@ -811,9 +1144,9 @@ struct ModsGlassView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("أرقام مودات إضافية (مفصولة بفاصلة)").font(.caption).foregroundColor(.white.opacity(0.65))
-                    TextField("929110,930170", text: $store.customMods).glassField()
-                    Button("تثبيت المودات وإعادة تشغيل السيرفر") {
-                        Task { await store.applyAll() }
+                    TextField("929110,930170", text: $store.cfg.customMods).glassField()
+                    Button("مراجعة التعديلات وتثبيت المودات") {
+                        store.prepareSaveReview()
                     }
                     .font(.headline.bold()).foregroundColor(.black).frame(maxWidth: .infinity).padding(.vertical, 15)
                     .background(.white, in: Capsule())
@@ -836,7 +1169,7 @@ struct ModsGlassView: View {
                         }
                         ForEach(mod.images, id: \.self) { url in
                             AsyncImage(url: URL(string: url)) { img in
-                                img.resizable().scaledToFit().cornerRadius(18)
+                                img.resizable().scaledToFit().cornerRadius(16)
                             } placeholder: { ProgressView() }
                         }
                     }.padding()
@@ -876,7 +1209,7 @@ struct TeamGlassView: View {
                         }
                         .font(.caption.bold())
                         .padding(.horizontal, 16).padding(.vertical, 13)
-                        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
+                        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
                     }
                     Toggle("السماح بالكل (صلاحية كاملة)", isOn: $pAll).tint(.green)
                     if !pAll {
@@ -920,7 +1253,7 @@ struct TeamGlassView: View {
                                 .background(Color.red.opacity(0.16), in: Capsule())
                             }
                             .padding(12)
-                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 16))
+                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14))
                         }
                     }
                 }.liquidGlass()
