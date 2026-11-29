@@ -1,23 +1,33 @@
-name: Build NOIR ARK IPA
+name: NOIR ARK iOS Build
+
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
+  build-ios:
+    runs-on: xcode-27
 
-      - name: Select Latest Xcode
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27.2
         run: |
-          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
-          sudo xcode-select -s "$LATEST_XCODE"
+          set -e
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcode-select -p
           xcodebuild -version
 
       - name: Generate App Icon & Widget Info.plist
         run: |
+          set -e
           mkdir -p Assets.xcassets/AppIcon.appiconset Widget
           cat << 'EOF' > Assets.xcassets/Contents.json
           { "info": { "author": "xcode", "version": 1 } }
@@ -73,27 +83,41 @@ jobs:
           os.rename("icon.svg.png", "Assets.xcassets/AppIcon.appiconset/icon.png")
           PY
 
-      - name: Install XcodeGen & Generate Project
+      - name: Install XcodeGen
         run: |
           brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode Project
+        run: |
+          set -e
           xcodegen generate
 
-      - name: Build Unsigned IPA
+      - name: Build NOIRArk
         run: |
-          xcodebuild -project NOIRArk.xcodeproj \
+          set -o pipefail
+          xcodebuild \
+            -project NOIRArk.xcodeproj \
             -scheme NOIRArk \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            -derivedDataPath build/noir \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
-          mkdir -p Payload
-          cp -r "build/Build/Products/Release-iphoneos/NOIR ARK.app" Payload/
-          zip -r NOIR_ARK.ipa Payload
+            CODE_SIGN_IDENTITY="" \
+            build
 
-      - name: Upload IPA
+      - name: Package IPA
+        run: |
+          set -e
+          mkdir -p artifacts/Payload
+          cp -R "build/noir/Build/Products/Release-iphoneos/NOIR ARK.app" artifacts/Payload/
+          cd artifacts
+          zip -qry "$GITHUB_WORKSPACE/NOIRArk.ipa" Payload
+
+      - name: Upload NOIRArk IPA
         uses: actions/upload-artifact@v4
         with:
-          name: NOIR_ARK_IPA
-          path: NOIR_ARK.ipa
+          name: NOIRArk-IPA
+          path: NOIRArk.ipa
+          if-no-files-found: error
