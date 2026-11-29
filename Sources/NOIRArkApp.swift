@@ -404,7 +404,6 @@ class ArkStore: ObservableObject {
         let clean = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
 
-        // جلب المساعدين من السيرفر قبل التحقق لتمكين دخول خوياك من أي جوال
         await syncFromServer(silent: true)
 
         if clean == OWNER_LOGIN_CODE {
@@ -587,8 +586,21 @@ class ArkStore: ObservableObject {
         PerLevelStatsMultiplier_DinoTamed[9]=\(cfg.dSpeed)
         """
 
-        let stateDict = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(cfg))) as? [String: Any] ?? [:]
-        let assistantsArr = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(assistants))) as? [[String: Any]] ?? []
+        let stateDict: [String: Any]
+        if let encodedCfg = try? JSONEncoder().encode(cfg),
+           let obj = try? JSONSerialization.jsonObject(with: encodedCfg) as? [String: Any] {
+            stateDict = obj
+        } else {
+            stateDict = [:]
+        }
+
+        let assistantsArr: [[String: Any]]
+        if let encodedAss = try? JSONEncoder().encode(assistants),
+           let arr = try? JSONSerialization.jsonObject(with: encodedAss) as? [[String: Any]] {
+            assistantsArr = arr
+        } else {
+            assistantsArr = []
+        }
 
         let payload: [String: Any] = [
             "session_name": cfg.sessionName,
@@ -650,9 +662,9 @@ class ArkStore: ObservableObject {
         if let encoded = try? JSONEncoder().encode(assistants),
            let str = String(data: encoded, encoding: .utf8) {
             assistantsJSON = str
-        }
-        if let arr = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(assistants)) {
-            _ = try? await request("/assistants", method: "POST", body: ["assistants": arr])
+            if let arr = try? JSONSerialization.jsonObject(with: encoded) {
+                _ = try? await request("/assistants", method: "POST", body: ["assistants": arr])
+            }
         }
         showToast("تم حفظ ومزامنة قائمة المساعدين ✓")
     }
@@ -945,7 +957,6 @@ struct DashboardGlassView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading).liquidGlass()
                 }
 
-                // ملخص الإعدادات المفعّلة حالياً يظهر للجميع
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("الإعدادات المفعّلة حالياً").font(.headline)
@@ -1039,7 +1050,6 @@ struct SettingsGlassView: View {
                 }
                 .padding(.top, 8)
 
-                // شريط حالة الحفظ والتعديلات غير المحفوظة
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.hasUnsavedChanges ? "لديك تعديلات محفوظة محلياً بانتظار التفعيل" : "جميع الإعدادات مفعّلة ومتزامنة ✓")
@@ -1060,7 +1070,6 @@ struct SettingsGlassView: View {
                 }
                 .liquidGlass(radius: 18, padding: 12)
 
-                // Visual Map Cards Section
                 VStack(alignment: .leading, spacing: 10) {
                     Text("اختيار الماب (المابات المدعومة فقط)").font(.headline)
                     Text("اختر الماب المناسب — لن يتم تطبيقه حتى تضغط زر الحفظ بالأسفل").font(.caption).foregroundColor(.white.opacity(0.6))
@@ -1124,7 +1133,6 @@ struct SettingsGlassView: View {
                     }
                 }.liquidGlass()
 
-                // 1. General & Difficulty
                 VStack(alignment: .leading, spacing: 10) {
                     Text("الهوية والصعوبة").font(.headline)
                     GlassInputRow(label: "اسم السيرفر", text: $store.cfg.sessionName)
@@ -1135,7 +1143,6 @@ struct SettingsGlassView: View {
                     GlassInputRow(label: "أعلى لفل ديناصور بري (مثال 150)", text: $store.cfg.overrideMaxDinoLevel, numeric: true)
                 }.liquidGlass()
 
-                // 2. Rates & Breeding
                 VStack(alignment: .leading, spacing: 10) {
                     Text("سرعات الترويض والموارد والتفريخ").font(.headline)
                     GlassInputRow(label: "سرعة الترويض (Taming)", text: $store.cfg.taming, numeric: true)
@@ -1150,7 +1157,6 @@ struct SettingsGlassView: View {
                     GlassInputRow(label: "قوة البصمة (Imprint Scale)", text: $store.cfg.babyImprintScale, numeric: true)
                 }.liquidGlass()
 
-                // 3. Survival & Environment
                 VStack(alignment: .leading, spacing: 10) {
                     Text("الوقت والبقاء والتحلل").font(.headline)
                     GlassInputRow(label: "سرعة دورة اليوم", text: $store.cfg.dayCycleSpeed, numeric: true)
@@ -1165,7 +1171,6 @@ struct SettingsGlassView: View {
                     GlassInputRow(label: "اختفاء الجثث", text: $store.cfg.corpseDecomp, numeric: true)
                 }.liquidGlass()
 
-                // 4. Player Stats
                 VStack(alignment: .leading, spacing: 10) {
                     Text("نقاط اللاعب لكل لفل").font(.headline)
                     GlassInputRow(label: "دم اللاعب (Health)", text: $store.cfg.pHealth, numeric: true)
@@ -1180,7 +1185,6 @@ struct SettingsGlassView: View {
                     GlassInputRow(label: "سرعة التصنيع (Crafting)", text: $store.cfg.pCrafting, numeric: true)
                 }.liquidGlass()
 
-                // 5. Dino Stats
                 VStack(alignment: .leading, spacing: 10) {
                     Text("نقاط الديناصور المروّض لكل لفل").font(.headline)
                     GlassInputRow(label: "دم الديناصور", text: $store.cfg.dHealth, numeric: true)
@@ -1190,7 +1194,6 @@ struct SettingsGlassView: View {
                     GlassInputRow(label: "سرعة الديناصور", text: $store.cfg.dSpeed, numeric: true)
                 }.liquidGlass()
 
-                // 6. All Rules & Toggles
                 VStack(alignment: .leading, spacing: 10) {
                     Text("جميع قوانين السيرفر").font(.headline)
                     Toggle("التصويب (Crosshair)", isOn: $store.cfg.allowCrosshair).tint(.green)
