@@ -48,6 +48,7 @@ struct ModItem: Identifiable {
     let id: String
     let name: String
     let size: String
+    let sizeMB: Double
     let desc: String
     let images: [String]
 }
@@ -56,53 +57,54 @@ struct ArkMapItem: Identifiable {
     let id: String
     let title: String
     let subtitle: String
+    let sizeGB: Double
     let requiredModId: String?
     let colors: [Color]
     let imageUrl: String
 }
 
 let ASA_MAPS: [ArkMapItem] = [
-    ArkMapItem(id: "TheIsland_WP", title: "The Island", subtitle: "الجزيرة الكلاسيكية • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "TheIsland_WP", title: "The Island", subtitle: "الجزيرة الكلاسيكية • مدعوم رسمياً", sizeGB: 4.2, requiredModId: nil,
                colors: [Color(red: 0.08, green: 0.35, blue: 0.28), Color(red: 0.04, green: 0.14, blue: 0.16)],
                imageUrl: "https://ark.wiki.gg/images/thumb/The_Island_ASA.jpg/800px-The_Island_ASA.jpg"),
-    ArkMapItem(id: "ScorchedEarth_WP", title: "Scorched Earth", subtitle: "الصحراء الحارقة • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "ScorchedEarth_WP", title: "Scorched Earth", subtitle: "الصحراء الحارقة • مدعوم رسمياً", sizeGB: 5.1, requiredModId: nil,
                colors: [Color(red: 0.48, green: 0.25, blue: 0.08), Color(red: 0.18, green: 0.09, blue: 0.04)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Scorched_Earth_ASA.jpg/800px-Scorched_Earth_ASA.jpg"),
-    ArkMapItem(id: "TheCenter_WP", title: "The Center", subtitle: "السنتر والجزر العائمة • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "TheCenter_WP", title: "The Center", subtitle: "السنتر والجزر العائمة • مدعوم رسمياً", sizeGB: 6.4, requiredModId: nil,
                colors: [Color(red: 0.10, green: 0.28, blue: 0.45), Color(red: 0.05, green: 0.11, blue: 0.20)],
                imageUrl: "https://ark.wiki.gg/images/thumb/The_Center_ASA.jpg/800px-The_Center_ASA.jpg"),
-    ArkMapItem(id: "Aberration_WP", title: "Aberration", subtitle: "الكهوف المشعة • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "Aberration_WP", title: "Aberration", subtitle: "الكهوف المشعة • مدعوم رسمياً", sizeGB: 5.8, requiredModId: nil,
                colors: [Color(red: 0.26, green: 0.12, blue: 0.42), Color(red: 0.08, green: 0.05, blue: 0.18)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Aberration_ASA.jpg/800px-Aberration_ASA.jpg"),
-    ArkMapItem(id: "Extinction_WP", title: "Extinction", subtitle: "الأرض المدمرة والتيتان • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "Extinction_WP", title: "Extinction", subtitle: "الأرض المدمرة والتيتان • مدعوم رسمياً", sizeGB: 7.2, requiredModId: nil,
                colors: [Color(red: 0.36, green: 0.18, blue: 0.24), Color(red: 0.12, green: 0.07, blue: 0.12)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Extinction_ASA.jpg/800px-Extinction_ASA.jpg"),
-    ArkMapItem(id: "Astraeos_WP", title: "Astraeos", subtitle: "عالم الأساطير اليونانية • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "Astraeos_WP", title: "Astraeos", subtitle: "عالم الأساطير اليونانية • مدعوم رسمياً", sizeGB: 8.5, requiredModId: nil,
                colors: [Color(red: 0.14, green: 0.32, blue: 0.40), Color(red: 0.06, green: 0.14, blue: 0.18)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Astraeos.jpg/800px-Astraeos.jpg"),
-    ArkMapItem(id: "Ragnarok_WP", title: "Ragnarok", subtitle: "راجناروك • مدعوم في السيرفر", requiredModId: nil,
+    ArkMapItem(id: "Ragnarok_WP", title: "Ragnarok", subtitle: "راجناروك • مدعوم في السيرفر", sizeGB: 6.9, requiredModId: nil,
                colors: [Color(red: 0.18, green: 0.30, blue: 0.22), Color(red: 0.07, green: 0.12, blue: 0.10)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Ragnarok_ASA.jpg/800px-Ragnarok_ASA.jpg"),
-    ArkMapItem(id: "Valguero_WP", title: "Valguero", subtitle: "فالغيرو • مدعوم في السيرفر", requiredModId: nil,
+    ArkMapItem(id: "Valguero_WP", title: "Valguero", subtitle: "فالغيرو • مدعوم في السيرفر", sizeGB: 5.6, requiredModId: nil,
                colors: [Color(red: 0.12, green: 0.34, blue: 0.30), Color(red: 0.05, green: 0.15, blue: 0.14)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Valguero.jpg/800px-Valguero.jpg"),
-    ArkMapItem(id: "Svartalfheim_WP", title: "Svartalfheim", subtitle: "ماب مود • يتطلب تفعيل مود 962796 تلقائياً", requiredModId: "962796",
+    ArkMapItem(id: "Svartalfheim_WP", title: "Svartalfheim", subtitle: "ماب مود • يتطلب تفعيل مود 962796 تلقائياً", sizeGB: 4.8, requiredModId: "962796",
                colors: [Color(red: 0.34, green: 0.24, blue: 0.12), Color(red: 0.14, green: 0.10, blue: 0.06)],
                imageUrl: "https://media.forgecdn.net/attachments/760/120/svart1.jpg"),
-    ArkMapItem(id: "BobsMissions_WP", title: "Club ARK", subtitle: "مهام وتحديات Club ARK • مدعوم رسمياً", requiredModId: nil,
+    ArkMapItem(id: "BobsMissions_WP", title: "Club ARK", subtitle: "مهام وتحديات Club ARK • مدعوم رسمياً", sizeGB: 3.1, requiredModId: nil,
                colors: [Color(red: 0.32, green: 0.16, blue: 0.34), Color(red: 0.12, green: 0.06, blue: 0.14)],
                imageUrl: "https://ark.wiki.gg/images/thumb/Club_ARK.jpg/800px-Club_ARK.jpg")
 ]
 
 let MOD_CATALOG: [ModItem] = [
-    ModItem(id: "929110", name: "Super Spyglass Plus", size: "18.4 MB", desc: "منظار مطوّر يكشف نقاط الديناصور ومستواه وألوانه بدقة قبل الترويض.", images: ["https://media.forgecdn.net/attachments/746/105/sp1.png", "https://media.forgecdn.net/attachments/746/106/sp2.png"]),
-    ModItem(id: "930170", name: "Automated Ark (AA)", size: "146.2 MB", desc: "أتمتة كاملة للمخازن وفرز الموارد وتجميع البيض داخل القاعدة.", images: ["https://media.forgecdn.net/attachments/748/824/aa1.jpg", "https://media.forgecdn.net/attachments/748/825/aa2.jpg"]),
-    ModItem(id: "928597", name: "Utilities Plus", size: "12.1 MB", desc: "أدوات لا نهائية قابلة لإعادة الاستخدام (منظار، مظلة، خطاف، كرات صيد).", images: ["https://media.forgecdn.net/attachments/744/912/up1.png"]),
-    ModItem(id: "933099", name: "Dino Depot", size: "43.8 MB", desc: "بديل مطور لكرات الكرايو لحفظ الديناصورات وتفريخ البيض وتجميع الموارد.", images: ["https://media.forgecdn.net/attachments/755/310/dd1.png"]),
-    ModItem(id: "928793", name: "Awesome Teleporters!", size: "35.6 MB", desc: "بوابات انتقال فورية بين القواعد مع جهاز استرجاع الديناصورات والجثث.", images: ["https://media.forgecdn.net/attachments/745/401/at1.jpg"]),
-    ModItem(id: "928621", name: "Der Dino Finder", size: "9.3 MB", desc: "رادار متقدم يبحث في الخريطة ويحدد موقع ومستوى أي ديناصور.", images: ["https://media.forgecdn.net/attachments/745/112/df1.png"]),
-    ModItem(id: "936457", name: "TG Stacking 10000-90", size: "6.8 MB", desc: "يرفع سعة تخزين الموارد إلى 10,000 قطعة ويخفف وزنها بنسبة 90%.", images: ["https://media.forgecdn.net/attachments/762/510/tg1.png"]),
-    ModItem(id: "932365", name: "Custom Dino Levels", size: "4.2 MB", desc: "يرفع احتمالية ظهور الديناصورات البرية بمستويات عالية (130-150).", images: ["https://media.forgecdn.net/attachments/753/880/cdl1.png"])
+    ModItem(id: "929110", name: "Super Spyglass Plus", size: "18.4 MB", sizeMB: 18.4, desc: "منظار مطوّر يكشف نقاط الديناصور ومستواه وألوانه بدقة قبل الترويض.", images: ["https://media.forgecdn.net/attachments/746/105/sp1.png", "https://media.forgecdn.net/attachments/746/106/sp2.png"]),
+    ModItem(id: "930170", name: "Automated Ark (AA)", size: "146.2 MB", sizeMB: 146.2, desc: "أتمتة كاملة للمخازن وفرز الموارد وتجميع البيض داخل القاعدة.", images: ["https://media.forgecdn.net/attachments/748/824/aa1.jpg", "https://media.forgecdn.net/attachments/748/825/aa2.jpg"]),
+    ModItem(id: "928597", name: "Utilities Plus", size: "12.1 MB", sizeMB: 12.1, desc: "أدوات لا نهائية قابلة لإعادة الاستخدام (منظار، مظلة، خطاف، كرات صيد).", images: ["https://media.forgecdn.net/attachments/744/912/up1.png"]),
+    ModItem(id: "933099", name: "Dino Depot", size: "43.8 MB", sizeMB: 43.8, desc: "بديل مطور لكرات الكرايو لحفظ الديناصورات وتفريخ البيض وتجميع الموارد.", images: ["https://media.forgecdn.net/attachments/755/310/dd1.png"]),
+    ModItem(id: "928793", name: "Awesome Teleporters!", size: "35.6 MB", sizeMB: 35.6, desc: "بوابات انتقال فورية بين القواعد مع جهاز استرجاع الديناصورات والجثث.", images: ["https://media.forgecdn.net/attachments/745/401/at1.jpg"]),
+    ModItem(id: "928621", name: "Der Dino Finder", size: "9.3 MB", sizeMB: 9.3, desc: "رادار متقدم يبحث في الخريطة ويحدد موقع ومستوى أي ديناصور.", images: ["https://media.forgecdn.net/attachments/745/112/df1.png"]),
+    ModItem(id: "936457", name: "TG Stacking 10000-90", size: "6.8 MB", sizeMB: 6.8, desc: "يرفع سعة تخزين الموارد إلى 10,000 قطعة ويخفف وزنها بنسبة 90%.", images: ["https://media.forgecdn.net/attachments/762/510/tg1.png"]),
+    ModItem(id: "932365", name: "Custom Dino Levels", size: "4.2 MB", sizeMB: 4.2, desc: "يرفع احتمالية ظهور الديناصورات البرية بمستويات عالية (130-150).", images: ["https://media.forgecdn.net/attachments/753/880/cdl1.png"])
 ]
 
 // MARK: - Design System
@@ -163,6 +165,65 @@ extension View {
 @MainActor
 func dismissAppKeyboard() {
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+}
+
+// MARK: - Left-to-Right Transfer Progress Bar
+struct TransferProgressBanner: View {
+    let title: String
+    let remainingText: String
+    let progress: Double // 0.0 ... 1.0
+
+    private var clamped: Double { min(max(progress, 0.0), 1.0) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title)
+                    .font(.caption.bold())
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                Spacer()
+                Text("\(Int(clamped * 100))% • \(remainingText)")
+                    .font(.caption2.bold())
+                    .foregroundColor(.green)
+            }
+
+            GeometryReader { geo in
+                let totalW = geo.size.width
+                let fillW = max(14, totalW * clamped)
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.white.opacity(0.12))
+                        .frame(height: 10)
+
+                    // الشريط الممتد من اليسار إلى اليمين حسب تقدم التحميل
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.cyan, Color.green],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: fillW, height: 10)
+                        .animation(.linear(duration: 0.15), value: clamped)
+
+                    // المؤشر المتحرك من اليسار إلى اليمين مع زيادة التحميل
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 14, height: 14)
+                        .shadow(color: .green, radius: 5)
+                        .offset(x: min(max(fillW - 14, 0), max(totalW - 14, 0)))
+                        .animation(.linear(duration: 0.15), value: clamped)
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            }
+            .frame(height: 14)
+        }
+        .padding(14)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.28), lineWidth: 1))
+    }
 }
 
 // MARK: - Codable Server Config Snapshot
@@ -312,7 +373,14 @@ class ArkStore: ObservableObject {
     @Published var status = ServerStatus()
     @Published var logsText = "اضغط تحديث لعرض سجل السيرفر الحي..."
     @Published var toastMessage: String?
-    @Published var lastSyncInfo: String = "متزامن مع السيرفر ✓"
+    @Published var lastSyncInfo: String = "بانتظار المزامنة..."
+    @Published var serverReachable = false
+
+    // حالة التحميل والتقدم (من اليسار لليمين)
+    @Published var isTransferring = false
+    @Published var transferTitle = ""
+    @Published var transferRemaining = ""
+    @Published var transferProgress: Double = 0.0
 
     @Published var cfg = ArkConfigSnapshot() {
         didSet { persistDraftLocally() }
@@ -325,7 +393,7 @@ class ArkStore: ObservableObject {
 
     private let session: URLSession = {
         let conf = URLSessionConfiguration.default
-        conf.timeoutIntervalForRequest = 12
+        conf.timeoutIntervalForRequest = 10
         conf.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: conf)
     }()
@@ -440,6 +508,7 @@ class ArkStore: ObservableObject {
             let data = try await request("/status")
             let s = try JSONDecoder().decode(ServerStatus.self, from: data)
             status = s
+            serverReachable = true
 
             if let remoteAssistants = s.assistants {
                 assistants = remoteAssistants
@@ -487,6 +556,8 @@ class ArkStore: ObservableObject {
                 lastSyncInfo = "متزامن مع السيرفر ✓"
             }
         } catch {
+            serverReachable = false
+            lastSyncInfo = "تعذر المزامنة مع السيرفر (تحقق من المنفذ 8080)"
             if !silent { showToast("تعذر المزامنة مع السيرفر") }
         }
     }
@@ -530,7 +601,7 @@ class ArkStore: ObservableObject {
         do {
             _ = try await request("/power/\(action)", method: "POST")
             showToast("تم تنفيذ الأمر بنجاح")
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
             await refreshStatus()
         } catch {
             showToast(error.localizedDescription)
@@ -548,12 +619,41 @@ class ArkStore: ObservableObject {
         }
     }
 
+    private func estimateTotalTransferUnits(modsCount: Int) -> Double {
+        let mapObj = ASA_MAPS.first(where: { $0.id == cfg.mapName })
+        let mapMB = (mapObj?.sizeGB ?? 4.0) * 1024.0
+        let modsMB = MOD_CATALOG.filter { cfg.activeMods.contains($0.id) }.reduce(0.0) { $0 + $1.sizeMB }
+        return max(120.0, (cfg.mapName != savedCfg.mapName ? mapMB : 0) + modsMB + Double(modsCount) * 15.0)
+    }
+
     func applyAllConfirmed() async {
         showConfirmSheet = false
         haptic()
-        showToast("جاري حفظ التعديلات ومزامنتها مع الجميع...")
+
         let extra = cfg.customMods.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let allMods = Array(cfg.activeMods.union(extra)).joined(separator: ",")
+
+        let mapTitle = ASA_MAPS.first(where: { $0.id == cfg.mapName })?.title ?? cfg.mapName
+        let totalUnits = estimateTotalTransferUnits(modsCount: extra.count + cfg.activeMods.count)
+        let totalSeconds = 8
+
+        isTransferring = true
+        transferTitle = "تحميل وتطبيق \(mapTitle) والمودات"
+        transferProgress = 0.03
+        transferRemaining = "باقي \(totalSeconds) ث"
+
+        let progressTask = Task { @MainActor in
+            for step in 1...totalSeconds {
+                if Task.isCancelled || !isTransferring { break }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                let rem = max(0, totalSeconds - step)
+                let ratio = min(0.92, Double(step) / Double(totalSeconds) * 0.92)
+                let doneMB = Int(totalUnits * ratio)
+                let allMB = Int(totalUnits)
+                transferProgress = ratio
+                transferRemaining = "باقي \(rem) ث • \(doneMB)/\(allMB) MB"
+            }
+        }
 
         let gameIni = """
         [/script/shootergame.shootergamemode]
@@ -643,12 +743,19 @@ class ArkStore: ObservableObject {
 
         do {
             _ = try await request("/apply-all", method: "POST", body: payload)
+            progressTask.cancel()
+            transferProgress = 1.0
+            transferRemaining = "مكتمل 100%"
             savedCfg = cfg
             persistSavedLocally()
             lastSyncInfo = "آخر حفظ بواسطة: \(user?.name ?? "المالك")"
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            isTransferring = false
             showToast("تم الحفظ والمزامنة مع السيرفر والجميع ✓")
             await refreshStatus()
         } catch {
+            progressTask.cancel()
+            isTransferring = false
             showToast(error.localizedDescription)
         }
     }
@@ -685,16 +792,27 @@ struct NOIRArkApp: App {
                         LoginGlassView(store: store)
                     }
 
-                    if let msg = store.toastMessage {
-                        Text(msg)
-                            .font(.footnote.weight(.bold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 10)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
-                            .padding(.top, 10)
+                    VStack(spacing: 8) {
+                        if let msg = store.toastMessage {
+                            Text(msg)
+                                .font(.footnote.weight(.bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 10)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                        }
+
+                        if store.isTransferring {
+                            TransferProgressBanner(
+                                title: store.transferTitle,
+                                remainingText: store.transferRemaining,
+                                progress: store.transferProgress
+                            )
+                            .padding(.horizontal, 16)
+                        }
                     }
+                    .padding(.top, 10)
                 }
                 .toolbar {
                     ToolbarItemGroup(placement: .keyboard) {
@@ -905,7 +1023,8 @@ struct DashboardGlassView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("NOIR ARK").font(.title2.weight(.black)).tracking(1.5)
                         Text("\(store.user?.name ?? "") • \(store.lastSyncInfo)")
-                            .font(.caption).foregroundColor(.green.opacity(0.9))
+                            .font(.caption)
+                            .foregroundColor(store.serverReachable ? .green.opacity(0.9) : .red.opacity(0.9))
                     }
                     Spacer()
                     HStack(spacing: 8) {
@@ -960,7 +1079,7 @@ struct DashboardGlassView: View {
                     HStack {
                         Text("الإعدادات المفعّلة حالياً").font(.headline)
                         Spacer()
-                        Text("مزامنة حية").font(.caption2.bold()).foregroundColor(.green)
+                        Text(store.serverReachable ? "مزامنة حية" : "غير متصل").font(.caption2.bold()).foregroundColor(store.serverReachable ? .green : .red)
                     }
                     HStack {
                         Text("الترويض: \(store.savedCfg.taming)x")
