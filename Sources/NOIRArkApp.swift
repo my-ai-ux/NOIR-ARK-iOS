@@ -282,6 +282,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var periodicMsgMinutes: Int = 15
     var periodicMsgText: String = "سيرفر NOIR شغال — استمتعوا باللعب يا العيال!"
     var welcomeBoysEnabled: Bool = true
+    var showDamageAndStats: Bool = true
 
     // Rates & Breeding
     var taming = "10"
@@ -307,7 +308,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var itemDecomp = "2"
     var corpseDecomp = "3"
 
-    // Player Stats Per Level
+    // Player Stats Per Level (includes Damage / Melee)
     var pHealth = "4"
     var pStamina = "50"
     var pOxygen = "2"
@@ -319,7 +320,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var pFortitude = "3"
     var pCrafting = "288888"
 
-    // Tamed Dino Stats Per Level
+    // Tamed Dino Stats Per Level (includes Damage / Melee)
     var dHealth = "3"
     var dStamina = "10"
     var dWeight = "100000"
@@ -346,7 +347,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case sessionName, serverPass, adminPass, mapName, maxPlayers, difficultyOffset, overrideMaxDinoLevel
-        case restartTimer1Hours, restartTimer2Hours, periodicMsgMinutes, periodicMsgText, welcomeBoysEnabled
+        case restartTimer1Hours, restartTimer2Hours, periodicMsgMinutes, periodicMsgText, welcomeBoysEnabled, showDamageAndStats
         case taming, harvest, harvestHealth, xp, matingInterval, eggHatch, babyMature, babyFoodConsumption, babyCuddleInterval, babyImprintScale
         case dayCycleSpeed, dayTimeSpeed, nightTimeSpeed, playerFoodDrain, playerWaterDrain, dinoFoodDrain, fuelConsumption, spoilTime, itemDecomp, corpseDecomp
         case pHealth, pStamina, pOxygen, pFood, pWater, pWeight, pMelee, pSpeed, pFortitude, pCrafting
@@ -374,6 +375,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
         periodicMsgMinutes = (try? c.decode(Int.self, forKey: .periodicMsgMinutes)) ?? d.periodicMsgMinutes
         periodicMsgText = (try? c.decode(String.self, forKey: .periodicMsgText)) ?? d.periodicMsgText
         welcomeBoysEnabled = (try? c.decode(Bool.self, forKey: .welcomeBoysEnabled)) ?? d.welcomeBoysEnabled
+        showDamageAndStats = (try? c.decode(Bool.self, forKey: .showDamageAndStats)) ?? d.showDamageAndStats
 
         taming = (try? c.decode(String.self, forKey: .taming)) ?? d.taming
         harvest = (try? c.decode(String.self, forKey: .harvest)) ?? d.harvest
@@ -961,10 +963,12 @@ struct NOIRArkApp: App {
             }
             .environment(\.layoutDirection, .rightToLeft)
             .preferredColorScheme(.dark)
-            .task {
-                if !store.token.isEmpty { await store.login(code: store.token) }
+            .onAppear {
+                if !store.token.isEmpty && !store.isLoggedIn {
+                    Task { await store.login(code: store.token) }
+                }
             }
-            .onChange(of: scenePhase) { _, phase in
+            .onChange(of: scenePhase) { phase in
                 if phase == .active && store.isLoggedIn {
                     Task { await store.syncFromServer(silent: true) }
                 }
@@ -1265,13 +1269,13 @@ struct DashboardGlassView: View {
                         Text(store.cloudSynced ? "مزامنة سحابية" : "محفوظ على الجهاز").font(.caption2.bold()).foregroundColor(.green)
                     }
                     HStack {
+                        Text("دمج اللاعب: \(store.savedCfg.pMelee)x")
+                        Spacer()
+                        Text("دمج الديناصور: \(store.savedCfg.dMelee)x")
+                        Spacer()
                         Text("الترويض: \(store.savedCfg.taming)x")
                         Spacer()
                         Text("الموارد: \(store.savedCfg.harvest)x")
-                        Spacer()
-                        Text("الخبرة: \(store.savedCfg.xp)x")
-                        Spacer()
-                        Text("لفل بري: \(store.savedCfg.overrideMaxDinoLevel)")
                     }
                     .font(.caption.bold())
                     .foregroundColor(.white.opacity(0.85))
@@ -1352,7 +1356,7 @@ struct GlassActionButton: View {
     }
 }
 
-// MARK: - Complete Searchable INI Settings + Timers + Broadcasts + Map Cards
+// MARK: - Complete Searchable INI Settings + Damage/Stats Toggle + Timers + Broadcasts
 struct SettingsGlassView: View {
     @ObservedObject var store: ArkStore
     @State private var searchQuery: String = ""
@@ -1366,6 +1370,10 @@ struct SettingsGlassView: View {
 
     private func matches(_ keywords: String) -> Bool {
         q.isEmpty || keywords.lowercased().contains(q)
+    }
+
+    private var showStatsSection: Bool {
+        store.cfg.showDamageAndStats || !q.isEmpty
     }
 
     var body: some View {
@@ -1385,7 +1393,7 @@ struct SettingsGlassView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.white.opacity(0.6))
-                    TextField("ابحث في جميع إعدادات INI (دم، لفل، مؤقت، رسالة، كهوف...)", text: $searchQuery)
+                    TextField("ابحث في إعدادات INI (دمج، دم، لفل، مؤقت، رسالة...)", text: $searchQuery)
                         .font(.subheadline)
                     if !searchQuery.isEmpty {
                         Button {
@@ -1399,26 +1407,47 @@ struct SettingsGlassView: View {
                 }
                 .glassField()
 
-                // Save Status Banner
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(store.hasUnsavedChanges ? "لديك تعديلات جديدة بانتظار الحفظ" : "جميع الإعدادات محفوظة ✓")
-                            .font(.caption.bold())
-                            .foregroundColor(store.hasUnsavedChanges ? .yellow : .green)
-                        Text(store.lastSyncInfo)
-                            .font(.caption2)
-                            .foregroundColor(.white.opacity(0.65))
+                // Save Status & Damage/Stats Visibility Switch
+                VStack(spacing: 10) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.hasUnsavedChanges ? "لديك تعديلات جديدة بانتظار الحفظ" : "جميع الإعدادات محفوظة ✓")
+                                .font(.caption.bold())
+                                .foregroundColor(store.hasUnsavedChanges ? .yellow : .green)
+                            Text(store.lastSyncInfo)
+                                .font(.caption2)
+                                .foregroundColor(.white.opacity(0.65))
+                        }
+                        Spacer()
+                        if store.hasUnsavedChanges {
+                            Button("تراجع") { store.discardDraftChanges() }
+                                .font(.caption2.bold())
+                                .foregroundColor(.red)
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(Color.red.opacity(0.15), in: Capsule())
+                        }
                     }
-                    Spacer()
-                    if store.hasUnsavedChanges {
-                        Button("تراجع") { store.discardDraftChanges() }
-                            .font(.caption2.bold())
-                            .foregroundColor(.red)
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(Color.red.opacity(0.15), in: Capsule())
-                    }
+
+                    Divider().background(Color.white.opacity(0.12))
+
+                    Toggle("إظهار إعدادات الدمج والإحصائيات (Melee / Stats)", isOn: $store.cfg.showDamageAndStats)
+                        .font(.caption.bold())
+                        .tint(.cyan)
                 }
                 .liquidGlass(radius: 18, padding: 12)
+
+                // Quick Dedicated Damage Card (Always visible when showDamageAndStats is ON or searching)
+                if showStatsSection && matches("دمج اللاعب دمج الديناصور melee damage هجوم") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Image(systemName: "flame.fill").foregroundColor(.orange)
+                            Text("مضاعفات الدمج (Damage / Melee)").font(.headline)
+                        }
+                        GlassInputRow(label: "دمج اللاعب (Player Melee)", text: $store.cfg.pMelee, numeric: true)
+                        GlassInputRow(label: "دمج الديناصور (Dino Melee)", text: $store.cfg.dMelee, numeric: true)
+                    }
+                    .liquidGlass()
+                }
 
                 // 1. Timers & Server Broadcasts
                 if matches("مؤقت ريستارت عد تنازلي 20 رسالة دورية 15 20 العيال ترحيب") {
@@ -1468,10 +1497,6 @@ struct SettingsGlassView: View {
 
                         Toggle("إرسال ترحيب للعيال عند دخول السيرفر", isOn: $store.cfg.welcomeBoysEnabled)
                             .tint(.green)
-
-                        Text("عند حلول وقت أي مؤقت يبث السيرفر عدّاً تنازلياً من 20 إلى 1 في نص الشاشة قبل الريستارت.")
-                            .font(.caption2)
-                            .foregroundColor(.white.opacity(0.6))
                     }
                     .liquidGlass()
                 }
@@ -1543,135 +1568,99 @@ struct SettingsGlassView: View {
                 }
 
                 // 3. Identity & Difficulty (INI)
-                let idRows: [(String, Binding<String>, Bool)] = [
-                    ("اسم السيرفر (SessionName)", $store.cfg.sessionName, false),
-                    ("كلمة سر اللاعبين (ServerPassword)", $store.cfg.serverPass, false),
-                    ("كلمة سر الأدمن (AdminPassword)", $store.cfg.adminPass, false),
-                    ("الحد الأقصى للاعبين (MaxPlayers)", $store.cfg.maxPlayers, true),
-                    ("صعوبة العالم (DifficultyOffset)", $store.cfg.difficultyOffset, true),
-                    ("أعلى لفل ديناصور بري (OverrideOfficialDifficulty)", $store.cfg.overrideMaxDinoLevel, true)
-                ]
-                let fId = idRows.filter { matches($0.0) }
-                if !fId.isEmpty {
+                if matches("اسم السيرفر كلمة سر اللاعبين الأدمن لاعبين صعوبة العالم لفل ديناصور بري") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("الهوية والصعوبة (INI)").font(.headline)
-                        ForEach(fId, id: \.0) { row in
-                            GlassInputRow(label: row.0, text: row.1, numeric: row.2)
-                        }
+                        if matches("اسم السيرفر") { GlassInputRow(label: "اسم السيرفر", text: $store.cfg.sessionName) }
+                        if matches("كلمة سر اللاعبين") { GlassInputRow(label: "كلمة سر اللاعبين (فارغ = عام)", text: $store.cfg.serverPass) }
+                        if matches("كلمة سر الأدمن") { GlassInputRow(label: "كلمة سر الأدمن", text: $store.cfg.adminPass) }
+                        if matches("الحد الأقصى للاعبين") { GlassInputRow(label: "الحد الأقصى للاعبين", text: $store.cfg.maxPlayers, numeric: true) }
+                        if matches("صعوبة العالم") { GlassInputRow(label: "صعوبة العالم (DifficultyOffset)", text: $store.cfg.difficultyOffset, numeric: true) }
+                        if matches("أعلى لفل ديناصور بري") { GlassInputRow(label: "أعلى لفل ديناصور بري", text: $store.cfg.overrideMaxDinoLevel, numeric: true) }
                     }.liquidGlass()
                 }
 
                 // 4. Rates & Breeding (INI)
-                let rateRows: [(String, Binding<String>)] = [
-                    ("سرعة الترويض (TamingSpeedMultiplier)", $store.cfg.taming),
-                    ("تجميع الموارد (HarvestAmountMultiplier)", $store.cfg.harvest),
-                    ("صحة الموارد (ResourcesRespawnPeriod)", $store.cfg.harvestHealth),
-                    ("الخبرة (XPMultiplier)", $store.cfg.xp),
-                    ("فاصل التزاوج (MatingIntervalMultiplier)", $store.cfg.matingInterval),
-                    ("سرعة تفقيس البيض (EggHatchSpeed)", $store.cfg.eggHatch),
-                    ("سرعة نمو الصغار (BabyMatureSpeed)", $store.cfg.babyMature),
-                    ("استهلاك أكل الصغار (BabyFoodConsumption)", $store.cfg.babyFoodConsumption),
-                    ("وقت طلب البصمة (BabyCuddleInterval)", $store.cfg.babyCuddleInterval),
-                    ("قوة البصمة (BabyImprintingStatScale)", $store.cfg.babyImprintScale)
-                ]
-                let fRates = rateRows.filter { matches($0.0) }
-                if !fRates.isEmpty {
+                if matches("سرعة الترويض تجميع الموارد صحة الموارد الخبرة فاصل التزاوج تفقيس البيض نمو الصغار البصمة") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("سرعات الترويض والموارد والتفريخ (INI)").font(.headline)
-                        ForEach(fRates, id: \.0) { row in
-                            GlassInputRow(label: row.0, text: row.1, numeric: true)
-                        }
+                        if matches("سرعة الترويض") { GlassInputRow(label: "سرعة الترويض (Taming)", text: $store.cfg.taming, numeric: true) }
+                        if matches("تجميع الموارد") { GlassInputRow(label: "تجميع الموارد (Harvest)", text: $store.cfg.harvest, numeric: true) }
+                        if matches("صحة الموارد") { GlassInputRow(label: "صحة الموارد (Harvest Health)", text: $store.cfg.harvestHealth, numeric: true) }
+                        if matches("الخبرة xp") { GlassInputRow(label: "الخبرة (XP)", text: $store.cfg.xp, numeric: true) }
+                        if matches("فاصل التزاوج") { GlassInputRow(label: "فاصل التزاوج (Mating Interval)", text: $store.cfg.matingInterval, numeric: true) }
+                        if matches("سرعة تفقيس البيض") { GlassInputRow(label: "سرعة تفقيس البيض (Egg Hatch)", text: $store.cfg.eggHatch, numeric: true) }
+                        if matches("سرعة نمو الصغار") { GlassInputRow(label: "سرعة نمو الصغار (Baby Mature)", text: $store.cfg.babyMature, numeric: true) }
+                        if matches("استهلاك أكل الصغار") { GlassInputRow(label: "استهلاك أكل الصغار", text: $store.cfg.babyFoodConsumption, numeric: true) }
+                        if matches("وقت طلب البصمة") { GlassInputRow(label: "وقت طلب البصمة (Cuddle)", text: $store.cfg.babyCuddleInterval, numeric: true) }
+                        if matches("قوة البصمة") { GlassInputRow(label: "قوة البصمة (Imprint Scale)", text: $store.cfg.babyImprintScale, numeric: true) }
                     }.liquidGlass()
                 }
 
                 // 5. World, Survival & Decay (INI)
-                let worldRows: [(String, Binding<String>)] = [
-                    ("سرعة دورة اليوم (DayCycleSpeedScale)", $store.cfg.dayCycleSpeed),
-                    ("طول النهار (DayTimeSpeedScale)", $store.cfg.dayTimeSpeed),
-                    ("طول الليل (NightTimeSpeedScale)", $store.cfg.nightTimeSpeed),
-                    ("جوع اللاعب (PlayerCharacterFoodDrain)", $store.cfg.playerFoodDrain),
-                    ("عطش اللاعب (PlayerCharacterWaterDrain)", $store.cfg.playerWaterDrain),
-                    ("جوع الديناصور (DinoCharacterFoodDrain)", $store.cfg.dinoFoodDrain),
-                    ("استهلاك الوقود (FuelConsumptionInterval)", $store.cfg.fuelConsumption),
-                    ("وقت تعفن الأكل (ItemSpoilingTime)", $store.cfg.spoilTime),
-                    ("اختفاء الأغراض المرمية (ItemDecomposition)", $store.cfg.itemDecomp),
-                    ("اختفاء الجثث (CorpseDecomposition)", $store.cfg.corpseDecomp)
-                ]
-                let fWorld = worldRows.filter { matches($0.0) }
-                if !fWorld.isEmpty {
+                if matches("سرعة دورة اليوم طول النهار الليل جوع عطش الوقود تعفن الأكل الأغراض الجثث") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("الوقت والبقاء والتحلل (INI)").font(.headline)
-                        ForEach(fWorld, id: \.0) { row in
-                            GlassInputRow(label: row.0, text: row.1, numeric: true)
-                        }
+                        if matches("سرعة دورة اليوم") { GlassInputRow(label: "سرعة دورة اليوم", text: $store.cfg.dayCycleSpeed, numeric: true) }
+                        if matches("طول النهار") { GlassInputRow(label: "طول النهار", text: $store.cfg.dayTimeSpeed, numeric: true) }
+                        if matches("طول الليل") { GlassInputRow(label: "طول الليل", text: $store.cfg.nightTimeSpeed, numeric: true) }
+                        if matches("جوع اللاعب") { GlassInputRow(label: "جوع اللاعب", text: $store.cfg.playerFoodDrain, numeric: true) }
+                        if matches("عطش اللاعب") { GlassInputRow(label: "عطش اللاعب", text: $store.cfg.playerWaterDrain, numeric: true) }
+                        if matches("جوع الديناصور") { GlassInputRow(label: "جوع الديناصور", text: $store.cfg.dinoFoodDrain, numeric: true) }
+                        if matches("استهلاك الوقود") { GlassInputRow(label: "استهلاك الوقود", text: $store.cfg.fuelConsumption, numeric: true) }
+                        if matches("وقت تعفن الأكل") { GlassInputRow(label: "وقت تعفن الأكل", text: $store.cfg.spoilTime, numeric: true) }
+                        if matches("اختفاء الأغراض المرمية") { GlassInputRow(label: "اختفاء الأغراض المرمية", text: $store.cfg.itemDecomp, numeric: true) }
+                        if matches("اختفاء الجثث") { GlassInputRow(label: "اختفاء الجثث", text: $store.cfg.corpseDecomp, numeric: true) }
                     }.liquidGlass()
                 }
 
                 // 6. Player Stats Per Level (Game.ini)
-                let playerRows: [(String, Binding<String>)] = [
-                    ("دم اللاعب (Health [0])", $store.cfg.pHealth),
-                    ("ستامينا اللاعب (Stamina [1])", $store.cfg.pStamina),
-                    ("أكسجين اللاعب (Oxygen [2])", $store.cfg.pOxygen),
-                    ("أكل اللاعب (Food [3])", $store.cfg.pFood),
-                    ("ماء اللاعب (Water [4])", $store.cfg.pWater),
-                    ("وزن اللاعب (Weight [7])", $store.cfg.pWeight),
-                    ("دمج اللاعب (Melee [8])", $store.cfg.pMelee),
-                    ("سرعة اللاعب (Speed [9])", $store.cfg.pSpeed),
-                    ("مناعة اللاعب (Fortitude [10])", $store.cfg.pFortitude),
-                    ("سرعة التصنيع (Crafting [11])", $store.cfg.pCrafting)
-                ]
-                let fPlayer = playerRows.filter { matches($0.0) }
-                if !fPlayer.isEmpty {
+                if showStatsSection && matches("نقاط اللاعب دم ستامينا أكسجين أكل ماء وزن دمج سرعة مناعة تصنيع") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("نقاط اللاعب لكل لفل (Game.ini)").font(.headline)
-                        ForEach(fPlayer, id: \.0) { row in
-                            GlassInputRow(label: row.0, text: row.1, numeric: true)
-                        }
+                        if matches("دم اللاعب health") { GlassInputRow(label: "دم اللاعب (Health)", text: $store.cfg.pHealth, numeric: true) }
+                        if matches("ستامينا اللاعب stamina") { GlassInputRow(label: "ستامينا اللاعب (Stamina)", text: $store.cfg.pStamina, numeric: true) }
+                        if matches("أكسجين اللاعب oxygen") { GlassInputRow(label: "أكسجين اللاعب (Oxygen)", text: $store.cfg.pOxygen, numeric: true) }
+                        if matches("أكل اللاعب food") { GlassInputRow(label: "أكل اللاعب (Food)", text: $store.cfg.pFood, numeric: true) }
+                        if matches("ماء اللاعب water") { GlassInputRow(label: "ماء اللاعب (Water)", text: $store.cfg.pWater, numeric: true) }
+                        if matches("وزن اللاعب weight") { GlassInputRow(label: "وزن اللاعب (Weight)", text: $store.cfg.pWeight, numeric: true) }
+                        if matches("دمج اللاعب melee damage") { GlassInputRow(label: "دمج اللاعب (Melee)", text: $store.cfg.pMelee, numeric: true) }
+                        if matches("سرعة اللاعب speed") { GlassInputRow(label: "سرعة اللاعب (Speed)", text: $store.cfg.pSpeed, numeric: true) }
+                        if matches("مناعة اللاعب fortitude") { GlassInputRow(label: "مناعة اللاعب (Fortitude)", text: $store.cfg.pFortitude, numeric: true) }
+                        if matches("سرعة التصنيع crafting") { GlassInputRow(label: "سرعة التصنيع (Crafting)", text: $store.cfg.pCrafting, numeric: true) }
                     }.liquidGlass()
                 }
 
                 // 7. Dino Stats Per Level (Game.ini)
-                let dinoRows: [(String, Binding<String>)] = [
-                    ("دم الديناصور (Dino Health [0])", $store.cfg.dHealth),
-                    ("ستامينا الديناصور (Dino Stamina [1])", $store.cfg.dStamina),
-                    ("وزن الديناصور (Dino Weight [7])", $store.cfg.dWeight),
-                    ("دمج الديناصور (Dino Melee [8])", $store.cfg.dMelee),
-                    ("سرعة الديناصور (Dino Speed [9])", $store.cfg.dSpeed)
-                ]
-                let fDino = dinoRows.filter { matches($0.0) }
-                if !fDino.isEmpty {
+                if showStatsSection && matches("نقاط الديناصور دم ستامينا وزن دمج سرعة") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("نقاط الديناصور المروّض لكل لفل (Game.ini)").font(.headline)
-                        ForEach(fDino, id: \.0) { row in
-                            GlassInputRow(label: row.0, text: row.1, numeric: true)
-                        }
+                        if matches("دم الديناصور health") { GlassInputRow(label: "دم الديناصور", text: $store.cfg.dHealth, numeric: true) }
+                        if matches("ستامينا الديناصور stamina") { GlassInputRow(label: "ستامينا الديناصور", text: $store.cfg.dStamina, numeric: true) }
+                        if matches("وزن الديناصور weight") { GlassInputRow(label: "وزن الديناصور", text: $store.cfg.dWeight, numeric: true) }
+                        if matches("دمج الديناصور melee damage") { GlassInputRow(label: "دمج الديناصور", text: $store.cfg.dMelee, numeric: true) }
+                        if matches("سرعة الديناصور speed") { GlassInputRow(label: "سرعة الديناصور", text: $store.cfg.dSpeed, numeric: true) }
                     }.liquidGlass()
                 }
 
                 // 8. Server Rules (INI)
-                let ruleRows: [(String, Binding<Bool>, Color)] = [
-                    ("التصويب (ServerCrosshair)", $store.cfg.allowCrosshair, .green),
-                    ("موقع اللاعب على الخريطة (ShowMapPlayerLocation)", $store.cfg.showMapLoc, .green),
-                    ("منظور الشخص الثالث (AllowThirdPersonPlayer)", $store.cfg.allowThirdPerson, .green),
-                    ("الطيران داخل الكهوف (bForceAllowCaveFlyers)", $store.cfg.allowCaveFly, .green),
-                    ("البناء داخل الكهوف (bDisableStructurePlacementCollision)", $store.cfg.allowCaveBuild, .green),
-                    ("حمل الديناصورات بالطيران (bAllowFlyerCarryPvE)", $store.cfg.allowFlyerCarry, .green),
-                    ("تفعيل القتال (PvP)", $store.cfg.pvpEnabled, .red),
-                    ("إصابة الأصدقاء (Friendly Fire)", $store.cfg.friendlyFire, .red),
-                    ("السماح بنقل الديناصورات (PreventDownloadDinos)", $store.cfg.allowDinoDownloads, .green),
-                    ("السماح بنقل الأدوات (PreventDownloadItems)", $store.cfg.allowItemDownloads, .green),
-                    ("السماح بنقل الشخصيات (NoTributeDownloads)", $store.cfg.allowCharDownloads, .green),
-                    ("منع تحلل المباني (DisableStructureDecayPVE)", $store.cfg.disableStructureDecay, .green),
-                    ("منع اختفاء الديناصورات (bPvPDinoDecay)", $store.cfg.disableDinoDecay, .green),
-                    ("تحديث المودات تلقائياً (AutoUpdateMods)", $store.cfg.autoUpdateMods, .green)
-                ]
-                let fRules = ruleRows.filter { matches($0.0) }
-                if !fRules.isEmpty {
+                if matches("قوانين السيرفر التصويب الخريطة منظور الشخص الثالث الكهوف الطيران البناء pvp نقل تحلل المودات") {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("جميع قوانين السيرفر (INI)").font(.headline)
-                        ForEach(fRules, id: \.0) { rule in
-                            Toggle(rule.0, isOn: rule.1).tint(rule.2)
-                        }
+                        if matches("التصويب crosshair") { Toggle("التصويب (Crosshair)", isOn: $store.cfg.allowCrosshair).tint(.green) }
+                        if matches("موقع اللاعب على الخريطة") { Toggle("موقع اللاعب على الخريطة", isOn: $store.cfg.showMapLoc).tint(.green) }
+                        if matches("منظور الشخص الثالث") { Toggle("منظور الشخص الثالث", isOn: $store.cfg.allowThirdPerson).tint(.green) }
+                        if matches("الطيران داخل الكهوف") { Toggle("الطيران داخل الكهوف", isOn: $store.cfg.allowCaveFly).tint(.green) }
+                        if matches("البناء داخل الكهوف") { Toggle("البناء داخل الكهوف", isOn: $store.cfg.allowCaveBuild).tint(.green) }
+                        if matches("حمل الديناصورات بالطيران") { Toggle("حمل الديناصورات بالطيران", isOn: $store.cfg.allowFlyerCarry).tint(.green) }
+                        if matches("تفعيل القتال pvp") { Toggle("تفعيل القتال (PvP)", isOn: $store.cfg.pvpEnabled).tint(.red) }
+                        if matches("إصابة الأصدقاء friendly fire") { Toggle("إصابة الأصدقاء (Friendly Fire)", isOn: $store.cfg.friendlyFire).tint(.red) }
+                        if matches("السماح بنقل الديناصورات") { Toggle("السماح بنقل الديناصورات", isOn: $store.cfg.allowDinoDownloads).tint(.green) }
+                        if matches("السماح بنقل الأدوات") { Toggle("السماح بنقل الأدوات", isOn: $store.cfg.allowItemDownloads).tint(.green) }
+                        if matches("السماح بنقل الشخصيات") { Toggle("السماح بنقل الشخصيات", isOn: $store.cfg.allowCharDownloads).tint(.green) }
+                        if matches("منع تحلل المباني decay") { Toggle("منع تحلل المباني (No Decay)", isOn: $store.cfg.disableStructureDecay).tint(.green) }
+                        if matches("منع اختفاء الديناصورات") { Toggle("منع اختفاء الديناصورات", isOn: $store.cfg.disableDinoDecay).tint(.green) }
+                        if matches("تحديث المودات تلقائياً") { Toggle("تحديث المودات تلقائياً", isOn: $store.cfg.autoUpdateMods).tint(.green) }
                     }.liquidGlass()
                 }
 
@@ -1698,15 +1687,12 @@ struct GlassInputRow: View {
     var numeric: Bool = false
     var body: some View {
         HStack {
-            Text(label)
-                .font(.subheadline)
-                .foregroundColor(.white.opacity(0.82))
-                .lineLimit(2)
+            Text(label).font(.subheadline).foregroundColor(.white.opacity(0.82)).lineLimit(2)
             Spacer()
             TextField("", text: $text)
                 .keyboardType(numeric ? .decimalPad : .default)
                 .multilineTextAlignment(.leading)
-                .frame(width: numeric ? 82 : 145)
+                .frame(width: numeric ? 85 : 145)
         }
         .glassField()
     }
