@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Direct AWS Tunnel Config
-let AWS_DIRECT_URL = "https://utility-raising-dat-mpeg.trycloudflare.com"
+// MARK: - Cloud Sync + Direct AWS Config
+let SYNC_CLOUD_URL = "https://noir-ark-sync.mkdos101.workers.dev"
+let AWS_DIRECT_URL = "http://13.63.154.6:8080"
 let AWS_API_SECRET = "NOIR_ARK_SECRET_9911"
 let OWNER_LOGIN_CODE = "NOIR2026"
 
@@ -27,6 +28,13 @@ struct AssistantItem: Codable, Identifiable {
     var perms: UserPerms
 }
 
+struct ServerLogEntry: Codable, Identifiable {
+    var id: String { "\(time ?? "")-\(by ?? "")-\(summary ?? "")" }
+    var time: String?
+    var by: String?
+    var summary: String?
+}
+
 struct ServerStatus: Codable {
     var server: String?
     var map_name: String?
@@ -38,6 +46,7 @@ struct ServerStatus: Codable {
     var panel_state: ArkConfigSnapshot?
     var assistants: [AssistantItem]?
     var last_updated_by: String?
+    var changelog: [ServerLogEntry]?
 }
 
 struct LogsResponse: Codable {
@@ -369,10 +378,10 @@ class ArkStore: ObservableObject {
     @Published var user: PanelUser?
     @Published var assistants: [AssistantItem] = []
     @Published var status = ServerStatus()
-    @Published var logsText = "اضغط تحديث لعرض سجل السيرفر الحي..."
+    @Published var logsText = "اضغط تحديث لعرض سجل التعديلات والمزامنة..."
     @Published var toastMessage: String?
     @Published var lastSyncInfo: String = "بانتظار المزامنة..."
-    @Published var serverReachable = false
+    @Published var cloudSynced = false
 
     @Published var isTransferring = false
     @Published var transferTitle = ""
@@ -390,7 +399,7 @@ class ArkStore: ObservableObject {
 
     private let session: URLSession = {
         let conf = URLSessionConfiguration.default
-        conf.timeoutIntervalForRequest = 10
+        conf.timeoutIntervalForRequest = 6
         conf.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: conf)
     }()
@@ -450,8 +459,8 @@ class ArkStore: ObservableObject {
         }
     }
 
-    func request(_ path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Data {
-        guard let url = URL(string: AWS_DIRECT_URL + path) else { throw URLError(.badURL) }
+    private func sendToBase(_ baseURL: String, path: String, method: String, body: [String: Any]?) async throws -> Data {
+        guard let url = URL(string: baseURL + path) else { throw URLError(.badURL) }
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -459,9 +468,24 @@ class ArkStore: ObservableObject {
         if let body { req.httpBody = try JSONSerialization.data(withJSONObject: body) }
         let (data, res) = try await session.data(for: req)
         if let http = res as? HTTPURLResponse, http.statusCode >= 400 {
-            throw NSError(domain: "API", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطأ من السيرفر (\(http.statusCode))"])
+            throw NSError(domain: "API", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطأ (\(http.statusCode))"])
         }
         return data
+    }
+
+    func request(_ path: String, method: String = "GET", body: [String: Any]? = nil, preferCloud: Bool = true) async throws -> Data {
+        let targets = preferCloud ? [SYNC_CLOUD_URL, AWS_DIRECT_URL] : [AWS_DIRECT_URL, SYNC_CLOUD_URL]
+        var lastErr: Error = URLError(.cannotConnectToHost)
+        for base in targets {
+            do {
+                let d = try await sendToBase(base, path: path, method: method, body: body)
+                if base == SYNC_CLOUD_URL { cloudSynced = true }
+                return d
+            } catch {
+                lastErr = error
+            }
+        }
+        throw lastErr
     }
 
     func login(code: String) async {
@@ -502,10 +526,10 @@ class ArkStore: ObservableObject {
 
     func syncFromServer(silent: Bool = false) async {
         do {
-            let data = try await request("/status")
+            let data = try await request("/status", preferCloud: true)
             let s = try JSONDecoder().decode(ServerStatus.self, from: data)
             status = s
-            serverReachable = true
+            cloudSynced = true
 
             if let remoteAssistants = s.assistants {
                 assistants = remoteAssistants
@@ -547,15 +571,21 @@ class ArkStore: ObservableObject {
                 persistSavedLocally()
             }
 
+            if let entries = s.changelog, !entries.isEmpty {
+                logsText = entries.map { e in
+                    "[\(e.time ?? "")] \(e.by ?? "مستخدم")\n\(e.summary ?? "")"
+                }.joined(separator: "\n------------------\n")
+            }
+
             if let who = s.last_updated_by, !who.isEmpty {
-                lastSyncInfo = "آخر حفظ بواسطة: \(who)"
+                lastSyncInfo = "آخر تعديل بواسطة: \(who)"
             } else {
-                lastSyncInfo = "متزامن مع السيرفر ✓"
+                lastSyncInfo = "متزامن سحابياً ✓"
             }
         } catch {
-            serverReachable = false
-            lastSyncInfo = "تعذر المزامنة مع السيرفر"
-            if !silent { showToast("تعذر المزامنة مع السيرفر") }
+            cloudSynced = false
+            lastSyncInfo = "وضع محلي (تم الحفظ على الجهاز)"
+            if !silent { showToast("تعذر المزامنة السحابية — تم الإبقاء على المحفوظ") }
         }
     }
 
@@ -594,11 +624,11 @@ class ArkStore: ObservableObject {
 
     func power(_ action: String) async {
         haptic()
-        showToast("جاري تنفيذ الأمر وحفظ العالم...")
+        showToast("جاري تنفيذ الأمر...")
         do {
-            _ = try await request("/power/\(action)", method: "POST")
+            _ = try await request("/power/\(action)", method: "POST", preferCloud: true)
             showToast("تم تنفيذ الأمر بنجاح")
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
             await refreshStatus()
         } catch {
             showToast(error.localizedDescription)
@@ -607,13 +637,7 @@ class ArkStore: ObservableObject {
 
     func fetchLogs() async {
         haptic()
-        do {
-            let data = try await request("/logs")
-            let res = try JSONDecoder().decode(LogsResponse.self, from: data)
-            logsText = res.logs ?? "السجل فارغ"
-        } catch {
-            showToast("تعذر جلب السجل")
-        }
+        await syncFromServer(silent: false)
     }
 
     private func estimateTotalTransferUnits(modsCount: Int) -> Double {
@@ -627,6 +651,7 @@ class ArkStore: ObservableObject {
         showConfirmSheet = false
         haptic()
 
+        let diffList = cfg.diff(against: savedCfg)
         let extra = cfg.customMods.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let allMods = Array(cfg.activeMods.union(extra)).joined(separator: ",")
 
@@ -652,37 +677,6 @@ class ArkStore: ObservableObject {
             }
         }
 
-        let gameIni = """
-        [/script/shootergame.shootergamemode]
-        MatingIntervalMultiplier=\(cfg.matingInterval)
-        EggHatchSpeedMultiplier=\(cfg.eggHatch)
-        BabyMatureSpeedMultiplier=\(cfg.babyMature)
-        BabyFoodConsumptionSpeedMultiplier=\(cfg.babyFoodConsumption)
-        BabyCuddleIntervalMultiplier=\(cfg.babyCuddleInterval)
-        BabyImprintAmountMultiplier=\(cfg.babyImprintScale)
-        FuelConsumptionIntervalMultiplier=\(cfg.fuelConsumption)
-        GlobalSpoilingTimeMultiplier=\(cfg.spoilTime)
-        GlobalItemDecompositionTimeMultiplier=\(cfg.itemDecomp)
-        GlobalCorpseDecompositionTimeMultiplier=\(cfg.corpseDecomp)
-        bPvEAllowTribeWar=True
-        bDisableStructurePlacementCollision=True
-        PerLevelStatsMultiplier_Player[0]=\(cfg.pHealth)
-        PerLevelStatsMultiplier_Player[1]=\(cfg.pStamina)
-        PerLevelStatsMultiplier_Player[3]=\(cfg.pOxygen)
-        PerLevelStatsMultiplier_Player[4]=\(cfg.pFood)
-        PerLevelStatsMultiplier_Player[5]=\(cfg.pWater)
-        PerLevelStatsMultiplier_Player[7]=\(cfg.pWeight)
-        PerLevelStatsMultiplier_Player[8]=\(cfg.pMelee)
-        PerLevelStatsMultiplier_Player[9]=\(cfg.pSpeed)
-        PerLevelStatsMultiplier_Player[10]=\(cfg.pFortitude)
-        PerLevelStatsMultiplier_Player[11]=\(cfg.pCrafting)
-        PerLevelStatsMultiplier_DinoTamed[0]=\(cfg.dHealth)
-        PerLevelStatsMultiplier_DinoTamed[1]=\(cfg.dStamina)
-        PerLevelStatsMultiplier_DinoTamed[7]=\(cfg.dWeight)
-        PerLevelStatsMultiplier_DinoTamed[8]=\(cfg.dMelee)
-        PerLevelStatsMultiplier_DinoTamed[9]=\(cfg.dSpeed)
-        """
-
         var stateDict: [String: Any] = [:]
         if let encodedCfg = try? JSONEncoder().encode(cfg),
            let obj = try? JSONSerialization.jsonObject(with: encodedCfg) as? [String: Any] {
@@ -695,6 +689,7 @@ class ArkStore: ObservableObject {
             assistantsArr = arr
         }
 
+        let actorName = user?.name ?? "المالك (Owner)"
         let payload: [String: Any] = [
             "session_name": cfg.sessionName,
             "server_password": cfg.serverPass,
@@ -704,56 +699,28 @@ class ArkStore: ObservableObject {
             "mod_ids": allMods,
             "panel_state": stateDict,
             "assistants": assistantsArr,
-            "updated_by": user?.name ?? "المالك",
-            "gus_settings": [
-                "DifficultyOffset": cfg.difficultyOffset,
-                "OverrideOfficialDifficulty": String((Double(cfg.overrideMaxDinoLevel) ?? 150.0) / 30.0),
-                "TamingSpeedMultiplier": cfg.taming,
-                "HarvestAmountMultiplier": cfg.harvest,
-                "HarvestHealthMultiplier": cfg.harvestHealth,
-                "XPMultiplier": cfg.xp,
-                "DayCycleSpeedScale": cfg.dayCycleSpeed,
-                "DayTimeSpeedScale": cfg.dayTimeSpeed,
-                "NightTimeSpeedScale": cfg.nightTimeSpeed,
-                "PlayerCharacterFoodDrainMultiplier": cfg.playerFoodDrain,
-                "PlayerCharacterWaterDrainMultiplier": cfg.playerWaterDrain,
-                "DinoCharacterFoodDrainMultiplier": cfg.dinoFoodDrain,
-                "ServerCrosshair": cfg.allowCrosshair ? "True" : "False",
-                "ShowMapPlayerLocation": cfg.showMapLoc ? "True" : "False",
-                "AllowThirdPersonPlayer": cfg.allowThirdPerson ? "True" : "False",
-                "ForceAllowCaveFlyers": cfg.allowCaveFly ? "True" : "False",
-                "AllowCaveBuildingPvE": cfg.allowCaveBuild ? "True" : "False",
-                "ServerPVE": cfg.pvpEnabled ? "False" : "True",
-                "bDisableFriendlyFire": cfg.friendlyFire ? "False" : "True",
-                "AllowFlyerCarryPvE": cfg.allowFlyerCarry ? "True" : "False",
-                "NoTributeDownloads": cfg.allowDinoDownloads ? "False" : "True",
-                "PreventDownloadDinos": cfg.allowDinoDownloads ? "False" : "True",
-                "PreventDownloadItems": cfg.allowItemDownloads ? "False" : "True",
-                "PreventDownloadSurvivors": cfg.allowCharDownloads ? "False" : "True",
-                "DisableStructureDecayPvE": cfg.disableStructureDecay ? "True" : "False",
-                "DisableDinoDecayPvE": cfg.disableDinoDecay ? "True" : "False",
-                "AutoUpdateMods": cfg.autoUpdateMods ? "True" : "False"
-            ],
-            "game_ini_text": gameIni,
+            "updated_by": actorName,
+            "changes_summary": diffList,
             "apply_and_restart": true
         ]
 
+        savedCfg = cfg
+        persistSavedLocally()
+
         do {
-            _ = try await request("/apply-all", method: "POST", body: payload)
+            _ = try await request("/apply-all", method: "POST", body: payload, preferCloud: true)
             progressTask.cancel()
             transferProgress = 1.0
             transferRemaining = "مكتمل 100%"
-            savedCfg = cfg
-            persistSavedLocally()
-            lastSyncInfo = "آخر حفظ بواسطة: \(user?.name ?? "المالك")"
+            lastSyncInfo = "آخر تعديل بواسطة: \(actorName)"
             try? await Task.sleep(nanoseconds: 600_000_000)
             isTransferring = false
-            showToast("تم الحفظ والمزامنة مع السيرفر والجميع ✓")
+            showToast("تم الحفظ والمزامنة للجميع ✓")
             await refreshStatus()
         } catch {
             progressTask.cancel()
             isTransferring = false
-            showToast(error.localizedDescription)
+            showToast("تم الحفظ محلياً — تأكد من ربط KV")
         }
     }
 
@@ -763,7 +730,7 @@ class ArkStore: ObservableObject {
            let str = String(data: encoded, encoding: .utf8) {
             assistantsJSON = str
             if let arr = try? JSONSerialization.jsonObject(with: encoded) {
-                _ = try? await request("/assistants", method: "POST", body: ["assistants": arr])
+                _ = try? await request("/assistants", method: "POST", body: ["assistants": arr], preferCloud: true)
             }
         }
         showToast("تم حفظ ومزامنة قائمة المساعدين ✓")
@@ -859,11 +826,11 @@ struct ConfirmChangesSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         if store.pendingChanges.isEmpty {
-                            Text("لم تقم بتغيير أي قيمة جديدة، هل تريد إعادة تطبيق الإعدادات الحالية وإعادة تشغيل السيرفر؟")
+                            Text("لم تقم بتغيير أي قيمة جديدة مقارنة بآخر نسخة محفوظة.")
                                 .font(.subheadline)
                                 .foregroundColor(.white.opacity(0.8))
                         } else {
-                            Text("التعديلات التي سيتم حفظها وتفعيلها للجميع:")
+                            Text("الاشياء اللي تم تعديلها:")
                                 .font(.caption.bold())
                                 .foregroundColor(.green)
                             ForEach(store.pendingChanges, id: \.self) { line in
@@ -881,7 +848,7 @@ struct ConfirmChangesSheet: View {
                 Button {
                     Task { await store.applyAllConfirmed() }
                 } label: {
-                    Text("تأكيد وحفظ ومزامنة السيرفر")
+                    Text("تأكيد وحفظ ومزامنة للجميع")
                         .font(.headline.bold())
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
@@ -1021,7 +988,7 @@ struct DashboardGlassView: View {
                         Text("NOIR ARK").font(.title2.weight(.black)).tracking(1.5)
                         Text("\(store.user?.name ?? "") • \(store.lastSyncInfo)")
                             .font(.caption)
-                            .foregroundColor(store.serverReachable ? .green.opacity(0.9) : .red.opacity(0.9))
+                            .foregroundColor(store.cloudSynced ? .green.opacity(0.9) : .yellow.opacity(0.9))
                     }
                     Spacer()
                     HStack(spacing: 8) {
@@ -1044,39 +1011,25 @@ struct DashboardGlassView: View {
 
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(store.status.server ?? "NOIR ARK").font(.title3.bold())
-                        Text((store.status.map_name ?? "TheIsland_WP").replacingOccurrences(of: "_WP", with: ""))
-                            .font(.caption).foregroundColor(.white.opacity(0.6))
+                        Text(store.savedCfg.sessionName).font(.title3.bold())
+                        Text(store.savedCfg.mapName.replacingOccurrences(of: "_WP", with: ""))
+                            .font(.caption).foregroundColor(.white.opacity(0.65))
                     }
                     Spacer()
                     HStack(spacing: 6) {
-                        Circle().fill(store.status.online == true ? Color.green : Color.red).frame(width: 9, height: 9)
-                        Text(store.status.online == true ? "شغال ONLINE" : "متوقف").font(.caption.bold())
+                        Circle().fill(Color.green).frame(width: 9, height: 9)
+                        Text("جاهز للمزامنة").font(.caption.bold())
                     }
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Color.white.opacity(0.08), in: Capsule())
                 }
                 .liquidGlass()
 
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label("الرام RAM", systemImage: "memorychip").font(.caption).foregroundColor(.white.opacity(0.65))
-                        Text(String(format: "%.1f / %.1f GB", store.status.ram_used_gb ?? 0, store.status.ram_total_gb ?? 0))
-                            .font(.title3.weight(.heavy))
-                    }.frame(maxWidth: .infinity, alignment: .leading).liquidGlass()
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label("المعالج CPU", systemImage: "gauge.medium").font(.caption).foregroundColor(.white.opacity(0.65))
-                        Text(String(format: "%.0f%%", store.status.cpu_percent ?? 0))
-                            .font(.title3.weight(.heavy))
-                    }.frame(maxWidth: .infinity, alignment: .leading).liquidGlass()
-                }
-
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("الإعدادات المفعّلة حالياً").font(.headline)
                         Spacer()
-                        Text(store.serverReachable ? "مزامنة حية" : "غير متصل").font(.caption2.bold()).foregroundColor(store.serverReachable ? .green : .red)
+                        Text(store.cloudSynced ? "مزامنة سحابية" : "محفوظ على الجهاز").font(.caption2.bold()).foregroundColor(.green)
                     }
                     HStack {
                         Text("الترويض: \(store.savedCfg.taming)x")
@@ -1100,28 +1053,25 @@ struct DashboardGlassView: View {
                     }.liquidGlass()
                 }
 
-                if store.canLogs {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text("سجل السيرفر الحي").font(.headline)
-                            Spacer()
-                            Button("تحديث") { Task { await store.fetchLogs() } }
-                                .font(.caption.bold())
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(Color.white.opacity(0.12), in: Capsule())
-                        }
-                        ScrollView {
-                            Text(store.logsText)
-                                .font(.system(size: 11, design: .monospaced))
-                                .foregroundColor(.white.opacity(0.75))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .frame(height: 165)
-                        .padding(12)
-                        .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 16))
-                        .environment(\.layoutDirection, .leftToRight)
-                    }.liquidGlass()
-                }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("سجل آخر التعديلات (عشان ما يتلخبط أحد)").font(.headline)
+                        Spacer()
+                        Button("تحديث") { Task { await store.fetchLogs() } }
+                            .font(.caption.bold())
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(Color.white.opacity(0.12), in: Capsule())
+                    }
+                    ScrollView {
+                        Text(store.logsText)
+                            .font(.caption)
+                            .foregroundColor(.white.opacity(0.8))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(height: 165)
+                    .padding(12)
+                    .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 16))
+                }.liquidGlass()
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 100)
@@ -1167,12 +1117,12 @@ struct SettingsGlassView: View {
 
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(store.hasUnsavedChanges ? "لديك تعديلات محفوظة محلياً بانتظار التفعيل" : "جميع الإعدادات مفعّلة ومتزامنة ✓")
+                        Text(store.hasUnsavedChanges ? "لديك تعديلات جديدة بانتظار الحفظ" : "جميع الإعدادات محفوظة ✓")
                             .font(.caption.bold())
                             .foregroundColor(store.hasUnsavedChanges ? .yellow : .green)
                         Text(store.lastSyncInfo)
                             .font(.caption2)
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(.white.opacity(0.65))
                     }
                     Spacer()
                     if store.hasUnsavedChanges {
