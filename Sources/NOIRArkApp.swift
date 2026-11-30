@@ -171,7 +171,7 @@ func dismissAppKeyboard() {
 struct TransferProgressBanner: View {
     let title: String
     let remainingText: String
-    let progress: Double // 0.0 ... 1.0
+    let progress: Double
 
     private var clamped: Double { min(max(progress, 0.0), 1.0) }
 
@@ -196,7 +196,6 @@ struct TransferProgressBanner: View {
                         .fill(Color.white.opacity(0.12))
                         .frame(height: 10)
 
-                    // الشريط الممتد من اليسار إلى اليمين حسب تقدم التحميل
                     Capsule()
                         .fill(
                             LinearGradient(
@@ -208,7 +207,6 @@ struct TransferProgressBanner: View {
                         .frame(width: fillW, height: 10)
                         .animation(.linear(duration: 0.15), value: clamped)
 
-                    // المؤشر المتحرك من اليسار إلى اليمين مع زيادة التحميل
                     Circle()
                         .fill(.white)
                         .frame(width: 14, height: 14)
@@ -376,7 +374,6 @@ class ArkStore: ObservableObject {
     @Published var lastSyncInfo: String = "بانتظار المزامنة..."
     @Published var serverReachable = false
 
-    // حالة التحميل والتقدم (من اليسار لليمين)
     @Published var isTransferring = false
     @Published var transferTitle = ""
     @Published var transferRemaining = ""
