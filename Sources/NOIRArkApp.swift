@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Direct AWS Config
-let AWS_DIRECT_URL = "http://13.63.154.6:8080"
+// MARK: - Direct AWS Tunnel Config
+let AWS_DIRECT_URL = "https://utility-raising-dat-mpeg.trycloudflare.com"
 let AWS_API_SECRET = "NOIR_ARK_SECRET_9911"
 let OWNER_LOGIN_CODE = "NOIR2026"
 
@@ -554,7 +554,7 @@ class ArkStore: ObservableObject {
             }
         } catch {
             serverReachable = false
-            lastSyncInfo = "تعذر المزامنة مع السيرفر (تحقق من المنفذ 8080)"
+            lastSyncInfo = "تعذر المزامنة مع السيرفر"
             if !silent { showToast("تعذر المزامنة مع السيرفر") }
         }
     }
