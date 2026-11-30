@@ -156,12 +156,10 @@ struct LiquidGlassCard: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(padding)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .background(
-                ZStack {
-                    Color.white.opacity(0.035)
-                    Rectangle().fill(.ultraThinMaterial)
-                },
-                in: RoundedRectangle(cornerRadius: radius, style: .continuous)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(Color.white.opacity(0.035))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -968,7 +966,7 @@ struct NOIRArkApp: App {
                     Task { await store.login(code: store.token) }
                 }
             }
-            .onChange(of: scenePhase) { phase in
+            .onChange(of: scenePhase) { _, phase in
                 if phase == .active && store.isLoggedIn {
                     Task { await store.syncFromServer(silent: true) }
                 }
@@ -1436,7 +1434,7 @@ struct SettingsGlassView: View {
                 }
                 .liquidGlass(radius: 18, padding: 12)
 
-                // Quick Dedicated Damage Card (Always visible when showDamageAndStats is ON or searching)
+                // Quick Dedicated Damage Card
                 if showStatsSection && matches("دمج اللاعب دمج الديناصور melee damage هجوم") {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
