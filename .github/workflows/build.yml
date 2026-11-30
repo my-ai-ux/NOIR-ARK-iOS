@@ -12,16 +12,17 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: xcode-27
+    runs-on: macos-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Select Xcode 27.2
+      - name: Select Latest Xcode
         run: |
           set -e
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$LATEST_XCODE"
           xcode-select -p
           xcodebuild -version
 
