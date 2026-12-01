@@ -121,14 +121,14 @@ let MOD_CATALOG: [ModItem] = [
     ModItem(id: "932365", name: "Custom Dino Levels", size: "4.2 MB", sizeMB: 4.2, desc: "يرفع احتمالية ظهور الديناصورات البرية بمستويات عالية (130-150).", images: ["https://media.forgecdn.net/attachments/753/880/cdl1.png"])
 ]
 
-// MARK: - Luxury Obsidian & Liquid Titanium Design System
+// MARK: - Full-Bleed Obsidian Glass Theme
 struct LiquidGlassBackground: View {
     var body: some View {
         ZStack {
             LinearGradient(
                 colors: [
-                    Color(red: 0.04, green: 0.05, blue: 0.08),
-                    Color(red: 0.01, green: 0.01, blue: 0.02)
+                    Color(red: 0.05, green: 0.06, blue: 0.09),
+                    Color(red: 0.015, green: 0.015, blue: 0.025)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -137,7 +137,7 @@ struct LiquidGlassBackground: View {
             Circle()
                 .fill(Color.cyan.opacity(0.08))
                 .frame(width: 340, height: 340)
-                .blur(radius: 90)
+                .blur(radius: 95)
                 .offset(x: -130, y: -260)
 
             Circle()
@@ -146,13 +146,14 @@ struct LiquidGlassBackground: View {
                 .blur(radius: 100)
                 .offset(x: 150, y: 240)
         }
-        .ignoresSafeArea()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea(.all)
     }
 }
 
 struct LiquidGlassCard: ViewModifier {
-    var radius: CGFloat = 24
-    var padding: CGFloat = 16
+    var radius: CGFloat = 22
+    var padding: CGFloat = 15
     func body(content: Content) -> some View {
         content
             .padding(padding)
@@ -176,7 +177,7 @@ struct LiquidGlassCard: ViewModifier {
                         lineWidth: 1
                     )
             )
-            .shadow(color: Color.black.opacity(0.45), radius: 16, x: 0, y: 10)
+            .shadow(color: Color.black.opacity(0.45), radius: 14, x: 0, y: 8)
     }
 }
 
@@ -194,7 +195,7 @@ struct LiquidGlassField: ViewModifier {
 }
 
 extension View {
-    func liquidGlass(radius: CGFloat = 24, padding: CGFloat = 16) -> some View {
+    func liquidGlass(radius: CGFloat = 22, padding: CGFloat = 15) -> some View {
         modifier(LiquidGlassCard(radius: radius, padding: padding))
     }
     func glassField() -> some View {
@@ -282,7 +283,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var welcomeBoysEnabled: Bool = true
     var showDamageAndStats: Bool = true
 
-    // Rates & Breeding
+    // Rates & Breeding (INI)
     var taming = "10"
     var harvest = "18"
     var harvestHealth = "1"
@@ -294,7 +295,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var babyCuddleInterval = "0.2"
     var babyImprintScale = "1.5"
 
-    // World, Survival & Decay
+    // World, Survival & Decay (INI)
     var dayCycleSpeed = "1"
     var dayTimeSpeed = "1"
     var nightTimeSpeed = "1.5"
@@ -306,7 +307,7 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var itemDecomp = "2"
     var corpseDecomp = "3"
 
-    // Player Stats Per Level (includes Damage / Melee)
+    // Player Stats Per Level (Game.ini)
     var pHealth = "4"
     var pStamina = "50"
     var pOxygen = "2"
@@ -318,14 +319,14 @@ struct ArkConfigSnapshot: Codable, Equatable {
     var pFortitude = "3"
     var pCrafting = "288888"
 
-    // Tamed Dino Stats Per Level (includes Damage / Melee)
+    // Tamed Dino Stats Per Level (Game.ini)
     var dHealth = "3"
     var dStamina = "10"
     var dWeight = "100000"
     var dMelee = "3"
     var dSpeed = "5"
 
-    // Server Rules
+    // Server Rules (INI)
     var allowCrosshair = true
     var showMapLoc = true
     var allowThirdPerson = true
@@ -944,8 +945,9 @@ struct NOIRArkApp: App {
                             .padding(.horizontal, 16)
                         }
                     }
-                    .padding(.top, 10)
+                    .padding(.top, 8)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .toolbar {
                     ToolbarItemGroup(placement: .keyboard) {
                         Spacer()
@@ -956,6 +958,7 @@ struct NOIRArkApp: App {
                 }
                 .toolbar(.hidden, for: .navigationBar)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .sheet(isPresented: $store.showConfirmSheet) {
                 ConfirmChangesSheet(store: store)
             }
@@ -1156,9 +1159,10 @@ struct MainGlassShell: View {
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 1))
             .shadow(color: .black.opacity(0.55), radius: 18, x: 0, y: 10)
-            .padding(.horizontal, 18)
-            .padding(.bottom, 8)
+            .padding(.horizontal, 14)
+            .padding(.bottom, 4)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -1198,9 +1202,8 @@ struct DashboardGlassView: View {
                         }
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, 4)
 
-                // Hero Server Status Card
                 VStack(spacing: 12) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
@@ -1236,7 +1239,6 @@ struct DashboardGlassView: View {
                 }
                 .liquidGlass()
 
-                // Instant In-Game Broadcast Card
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "megaphone.fill").foregroundColor(.cyan)
@@ -1311,7 +1313,7 @@ struct DashboardGlassView: View {
                 }.liquidGlass()
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 100)
+            .padding(.bottom, 96)
         }
     }
 }
@@ -1354,13 +1356,25 @@ struct GlassActionButton: View {
     }
 }
 
-// MARK: - Complete Searchable INI Settings + Damage/Stats Toggle + Timers + Broadcasts
+// MARK: - Complete INI Settings + Quick Section Jump Bar + Search
 struct SettingsGlassView: View {
     @ObservedObject var store: ArkStore
     @State private var searchQuery: String = ""
+    @State private var selectedJump: String = "timers"
 
     private let hourOptions = Array(0...24)
     private let msgMinuteOptions = [0, 10, 15, 20, 30, 45, 60]
+
+    private let jumpSections: [(id: String, title: String)] = [
+        ("timers", "المؤقتات والرسائل"),
+        ("maps", "المابات"),
+        ("identity", "الهوية والصعوبة"),
+        ("rates", "الترويض والموارد"),
+        ("world", "الوقت والتحلل"),
+        ("player", "اللاعب"),
+        ("dino", "الديناصور"),
+        ("rules", "القوانين")
+    ]
 
     private var q: String {
         searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -1375,306 +1389,343 @@ struct SettingsGlassView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
-                HStack {
-                    Text("الإعدادات والمابات").font(.title2.weight(.black))
-                    Spacer()
-                    Button("إخفاء الكيبورد") { dismissAppKeyboard() }
-                        .font(.caption.bold())
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(Color.white.opacity(0.12), in: Capsule())
-                }
-                .padding(.top, 8)
-
-                // Instant Search Bar
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.white.opacity(0.6))
-                    TextField("ابحث في إعدادات INI (دمج، دم، لفل، مؤقت، رسالة...)", text: $searchQuery)
-                        .font(.subheadline)
-                    if !searchQuery.isEmpty {
-                        Button {
-                            searchQuery = ""
-                            dismissAppKeyboard()
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.white.opacity(0.6))
-                        }
-                    }
-                }
-                .glassField()
-
-                // Save Status & Damage/Stats Visibility Switch
-                VStack(spacing: 10) {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(store.hasUnsavedChanges ? "لديك تعديلات جديدة بانتظار الحفظ" : "جميع الإعدادات محفوظة ✓")
-                                .font(.caption.bold())
-                                .foregroundColor(store.hasUnsavedChanges ? .yellow : .green)
-                            Text(store.lastSyncInfo)
-                                .font(.caption2)
-                                .foregroundColor(.white.opacity(0.65))
-                        }
+                        Text("الإعدادات والمابات").font(.title2.weight(.black))
                         Spacer()
-                        if store.hasUnsavedChanges {
-                            Button("تراجع") { store.discardDraftChanges() }
-                                .font(.caption2.bold())
-                                .foregroundColor(.red)
-                                .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(Color.red.opacity(0.15), in: Capsule())
+                        Button("إخفاء الكيبورد") { dismissAppKeyboard() }
+                            .font(.caption.bold())
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(Color.white.opacity(0.12), in: Capsule())
+                    }
+                    .padding(.top, 4)
+
+                    // Instant Search Bar
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(.white.opacity(0.6))
+                        TextField("ابحث في إعدادات INI (دمج، اللاعب، الديناصور، مؤقت...)", text: $searchQuery)
+                            .font(.subheadline)
+                        if !searchQuery.isEmpty {
+                            Button {
+                                searchQuery = ""
+                                dismissAppKeyboard()
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundColor(.white.opacity(0.6))
+                            }
                         }
                     }
+                    .glassField()
 
-                    Divider().background(Color.white.opacity(0.12))
-
-                    Toggle("إظهار إعدادات الدمج والإحصائيات (Melee / Stats)", isOn: $store.cfg.showDamageAndStats)
-                        .font(.caption.bold())
-                        .tint(.cyan)
-                }
-                .liquidGlass(radius: 18, padding: 12)
-
-                // Quick Dedicated Damage Card
-                if showStatsSection && matches("دمج اللاعب دمج الديناصور melee damage هجوم") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Image(systemName: "flame.fill").foregroundColor(.orange)
-                            Text("مضاعفات الدمج (Damage / Melee)").font(.headline)
-                        }
-                        GlassInputRow(label: "دمج اللاعب (Player Melee)", text: $store.cfg.pMelee, numeric: true)
-                        GlassInputRow(label: "دمج الديناصور (Dino Melee)", text: $store.cfg.dMelee, numeric: true)
-                    }
-                    .liquidGlass()
-                }
-
-                // 1. Timers & Server Broadcasts
-                if matches("مؤقت ريستارت عد تنازلي 20 رسالة دورية 15 20 العيال ترحيب") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Image(systemName: "timer").foregroundColor(.cyan)
-                            Text("مؤقتات الريستارت والرسائل داخل السيرفر").font(.headline)
-                        }
-
-                        HStack {
-                            Text("مؤقت الريستارت الأول").font(.subheadline).foregroundColor(.white.opacity(0.85))
-                            Spacer()
-                            Picker("", selection: $store.cfg.restartTimer1Hours) {
-                                ForEach(hourOptions, id: \.self) { h in
-                                    Text(h == 0 ? "معطّل" : "كل \(h) ساعة").tag(h)
-                                }
-                            }
-                            .tint(.white)
-                        }
-                        .glassField()
-
-                        HStack {
-                            Text("مؤقت الريستارت الثاني").font(.subheadline).foregroundColor(.white.opacity(0.85))
-                            Spacer()
-                            Picker("", selection: $store.cfg.restartTimer2Hours) {
-                                ForEach(hourOptions, id: \.self) { h in
-                                    Text(h == 0 ? "معطّل" : "كل \(h) ساعة").tag(h)
-                                }
-                            }
-                            .tint(.white)
-                        }
-                        .glassField()
-
-                        HStack {
-                            Text("إرسال رسالة دورية كل").font(.subheadline).foregroundColor(.white.opacity(0.85))
-                            Spacer()
-                            Picker("", selection: $store.cfg.periodicMsgMinutes) {
-                                ForEach(msgMinuteOptions, id: \.self) { m in
-                                    Text(m == 0 ? "معطّل" : "كل \(m) دقيقة").tag(m)
-                                }
-                            }
-                            .tint(.white)
-                        }
-                        .glassField()
-
-                        GlassInputRow(label: "نص الرسالة الدورية", text: $store.cfg.periodicMsgText)
-
-                        Toggle("إرسال ترحيب للعيال عند دخول السيرفر", isOn: $store.cfg.welcomeBoysEnabled)
-                            .tint(.green)
-                    }
-                    .liquidGlass()
-                }
-
-                // 2. Maps Carousel
-                if matches("ماب خريطة map island scorched aberration extinction ragnarok valguero") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("اختيار الماب (المابات المدعومة فقط)").font(.headline)
-                        Text("اختر الماب المناسب — لن يتم تطبيقه حتى تضغط زر الحفظ بالأسفل").font(.caption).foregroundColor(.white.opacity(0.6))
-
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 12) {
-                                ForEach(ASA_MAPS) { map in
-                                    let isSelected = store.cfg.mapName == map.id
-                                    let isActiveOnServer = store.savedCfg.mapName == map.id
-                                    Button {
-                                        store.selectMap(map)
-                                    } label: {
-                                        ZStack(alignment: .bottomLeading) {
-                                            LinearGradient(colors: map.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-                                            AsyncImage(url: URL(string: map.imageUrl)) { img in
-                                                img.resizable().scaledToFill()
-                                            } placeholder: {
-                                                Color.clear
-                                            }
-                                            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
-
-                                            VStack(alignment: .leading, spacing: 4) {
-                                                HStack {
-                                                    if isActiveOnServer {
-                                                        Text("مفعّل حالياً")
-                                                            .font(.caption2.bold())
-                                                            .foregroundColor(.white)
-                                                            .padding(.horizontal, 8).padding(.vertical, 4)
-                                                            .background(Color.green.opacity(0.75), in: Capsule())
-                                                    }
-                                                    Spacer()
-                                                    if isSelected {
-                                                        Text("مختار ✓")
-                                                            .font(.caption2.bold())
-                                                            .foregroundColor(.black)
-                                                            .padding(.horizontal, 10).padding(.vertical, 4)
-                                                            .background(.white, in: Capsule())
-                                                    }
-                                                }
-                                                Spacer()
-                                                Text(map.title)
-                                                    .font(.title3.weight(.black))
-                                                    .foregroundColor(.white)
-                                                Text(map.subtitle)
-                                                    .font(.caption2)
-                                                    .foregroundColor(.white.opacity(0.8))
-                                                    .lineLimit(1)
-                                            }
-                                            .padding(14)
-                                        }
-                                        .frame(width: 245, height: 145)
-                                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    // Quick Jump Bar (اللاعب / الديناصور / المؤقتات / الخ)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(jumpSections, id: \.id) { sec in
+                                let active = selectedJump == sec.id
+                                Button {
+                                    store.haptic()
+                                    selectedJump = sec.id
+                                    withAnimation(.easeInOut(duration: 0.35)) {
+                                        proxy.scrollTo(sec.id, anchor: .top)
+                                    }
+                                } label: {
+                                    Text(sec.title)
+                                        .font(.caption.bold())
+                                        .foregroundColor(active ? .black : .white.opacity(0.85))
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 8)
+                                        .background(active ? Color.white : Color.white.opacity(0.08), in: Capsule())
                                         .overlay(
-                                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                                .stroke(isSelected ? Color.green : Color.white.opacity(0.22), lineWidth: isSelected ? 2.5 : 1)
+                                            Capsule().stroke(Color.white.opacity(active ? 0.0 : 0.18), lineWidth: 0.8)
                                         )
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+
+                    // Save Status & Damage/Stats Visibility Switch
+                    VStack(spacing: 10) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(store.hasUnsavedChanges ? "لديك تعديلات جديدة بانتظار الحفظ" : "جميع الإعدادات محفوظة ✓")
+                                    .font(.caption.bold())
+                                    .foregroundColor(store.hasUnsavedChanges ? .yellow : .green)
+                                Text(store.lastSyncInfo)
+                                    .font(.caption2)
+                                    .foregroundColor(.white.opacity(0.65))
+                            }
+                            Spacer()
+                            if store.hasUnsavedChanges {
+                                Button("تراجع") { store.discardDraftChanges() }
+                                    .font(.caption2.bold())
+                                    .foregroundColor(.red)
+                                    .padding(.horizontal, 10).padding(.vertical, 5)
+                                    .background(Color.red.opacity(0.15), in: Capsule())
+                            }
+                        }
+
+                        Divider().background(Color.white.opacity(0.12))
+
+                        Toggle("إظهار إعدادات الدمج والإحصائيات (Melee / Stats)", isOn: $store.cfg.showDamageAndStats)
+                            .font(.caption.bold())
+                            .tint(.cyan)
+                    }
+                    .liquidGlass(radius: 18, padding: 12)
+
+                    // 1. Timers & Server Broadcasts
+                    if matches("مؤقت ريستارت عد تنازلي 20 رسالة دورية 15 20 العيال ترحيب") {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Image(systemName: "timer").foregroundColor(.cyan)
+                                Text("مؤقتات الريستارت والرسائل داخل السيرفر").font(.headline)
+                            }
+
+                            HStack {
+                                Text("مؤقت الريستارت الأول").font(.subheadline).foregroundColor(.white.opacity(0.85))
+                                Spacer()
+                                Picker("", selection: $store.cfg.restartTimer1Hours) {
+                                    ForEach(hourOptions, id: \.self) { h in
+                                        Text(h == 0 ? "معطّل" : "كل \(h) ساعة").tag(h)
                                     }
                                 }
+                                .tint(.white)
                             }
-                            .padding(.vertical, 4)
+                            .glassField()
+
+                            HStack {
+                                Text("مؤقت الريستارت الثاني").font(.subheadline).foregroundColor(.white.opacity(0.85))
+                                Spacer()
+                                Picker("", selection: $store.cfg.restartTimer2Hours) {
+                                    ForEach(hourOptions, id: \.self) { h in
+                                        Text(h == 0 ? "معطّل" : "كل \(h) ساعة").tag(h)
+                                    }
+                                }
+                                .tint(.white)
+                            }
+                            .glassField()
+
+                            HStack {
+                                Text("إرسال رسالة دورية كل").font(.subheadline).foregroundColor(.white.opacity(0.85))
+                                Spacer()
+                                Picker("", selection: $store.cfg.periodicMsgMinutes) {
+                                    ForEach(msgMinuteOptions, id: \.self) { m in
+                                        Text(m == 0 ? "معطّل" : "كل \(m) دقيقة").tag(m)
+                                    }
+                                }
+                                .tint(.white)
+                            }
+                            .glassField()
+
+                            GlassInputRow(label: "نص الرسالة الدورية", text: $store.cfg.periodicMsgText)
+
+                            Toggle("إرسال ترحيب للعيال عند دخول السيرفر", isOn: $store.cfg.welcomeBoysEnabled)
+                                .tint(.green)
                         }
-                    }.liquidGlass()
-                }
+                        .id("timers")
+                        .liquidGlass()
+                    }
 
-                // 3. Identity & Difficulty (INI)
-                if matches("اسم السيرفر كلمة سر اللاعبين الأدمن لاعبين صعوبة العالم لفل ديناصور بري") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("الهوية والصعوبة (INI)").font(.headline)
-                        if matches("اسم السيرفر") { GlassInputRow(label: "اسم السيرفر", text: $store.cfg.sessionName) }
-                        if matches("كلمة سر اللاعبين") { GlassInputRow(label: "كلمة سر اللاعبين (فارغ = عام)", text: $store.cfg.serverPass) }
-                        if matches("كلمة سر الأدمن") { GlassInputRow(label: "كلمة سر الأدمن", text: $store.cfg.adminPass) }
-                        if matches("الحد الأقصى للاعبين") { GlassInputRow(label: "الحد الأقصى للاعبين", text: $store.cfg.maxPlayers, numeric: true) }
-                        if matches("صعوبة العالم") { GlassInputRow(label: "صعوبة العالم (DifficultyOffset)", text: $store.cfg.difficultyOffset, numeric: true) }
-                        if matches("أعلى لفل ديناصور بري") { GlassInputRow(label: "أعلى لفل ديناصور بري", text: $store.cfg.overrideMaxDinoLevel, numeric: true) }
-                    }.liquidGlass()
-                }
+                    // 2. Maps Carousel
+                    if matches("ماب خريطة map island scorched aberration extinction ragnarok valguero") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("اختيار الماب (المابات المدعومة فقط)").font(.headline)
+                            Text("اختر الماب المناسب — لن يتم تطبيقه حتى تضغط زر الحفظ بالأسفل").font(.caption).foregroundColor(.white.opacity(0.6))
 
-                // 4. Rates & Breeding (INI)
-                if matches("سرعة الترويض تجميع الموارد صحة الموارد الخبرة فاصل التزاوج تفقيس البيض نمو الصغار البصمة") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("سرعات الترويض والموارد والتفريخ (INI)").font(.headline)
-                        if matches("سرعة الترويض") { GlassInputRow(label: "سرعة الترويض (Taming)", text: $store.cfg.taming, numeric: true) }
-                        if matches("تجميع الموارد") { GlassInputRow(label: "تجميع الموارد (Harvest)", text: $store.cfg.harvest, numeric: true) }
-                        if matches("صحة الموارد") { GlassInputRow(label: "صحة الموارد (Harvest Health)", text: $store.cfg.harvestHealth, numeric: true) }
-                        if matches("الخبرة xp") { GlassInputRow(label: "الخبرة (XP)", text: $store.cfg.xp, numeric: true) }
-                        if matches("فاصل التزاوج") { GlassInputRow(label: "فاصل التزاوج (Mating Interval)", text: $store.cfg.matingInterval, numeric: true) }
-                        if matches("سرعة تفقيس البيض") { GlassInputRow(label: "سرعة تفقيس البيض (Egg Hatch)", text: $store.cfg.eggHatch, numeric: true) }
-                        if matches("سرعة نمو الصغار") { GlassInputRow(label: "سرعة نمو الصغار (Baby Mature)", text: $store.cfg.babyMature, numeric: true) }
-                        if matches("استهلاك أكل الصغار") { GlassInputRow(label: "استهلاك أكل الصغار", text: $store.cfg.babyFoodConsumption, numeric: true) }
-                        if matches("وقت طلب البصمة") { GlassInputRow(label: "وقت طلب البصمة (Cuddle)", text: $store.cfg.babyCuddleInterval, numeric: true) }
-                        if matches("قوة البصمة") { GlassInputRow(label: "قوة البصمة (Imprint Scale)", text: $store.cfg.babyImprintScale, numeric: true) }
-                    }.liquidGlass()
-                }
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 12) {
+                                    ForEach(ASA_MAPS) { map in
+                                        let isSelected = store.cfg.mapName == map.id
+                                        let isActiveOnServer = store.savedCfg.mapName == map.id
+                                        Button {
+                                            store.selectMap(map)
+                                        } label: {
+                                            ZStack(alignment: .bottomLeading) {
+                                                LinearGradient(colors: map.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                                                AsyncImage(url: URL(string: map.imageUrl)) { img in
+                                                    img.resizable().scaledToFill()
+                                                } placeholder: {
+                                                    Color.clear
+                                                }
+                                                LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
 
-                // 5. World, Survival & Decay (INI)
-                if matches("سرعة دورة اليوم طول النهار الليل جوع عطش الوقود تعفن الأكل الأغراض الجثث") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("الوقت والبقاء والتحلل (INI)").font(.headline)
-                        if matches("سرعة دورة اليوم") { GlassInputRow(label: "سرعة دورة اليوم", text: $store.cfg.dayCycleSpeed, numeric: true) }
-                        if matches("طول النهار") { GlassInputRow(label: "طول النهار", text: $store.cfg.dayTimeSpeed, numeric: true) }
-                        if matches("طول الليل") { GlassInputRow(label: "طول الليل", text: $store.cfg.nightTimeSpeed, numeric: true) }
-                        if matches("جوع اللاعب") { GlassInputRow(label: "جوع اللاعب", text: $store.cfg.playerFoodDrain, numeric: true) }
-                        if matches("عطش اللاعب") { GlassInputRow(label: "عطش اللاعب", text: $store.cfg.playerWaterDrain, numeric: true) }
-                        if matches("جوع الديناصور") { GlassInputRow(label: "جوع الديناصور", text: $store.cfg.dinoFoodDrain, numeric: true) }
-                        if matches("استهلاك الوقود") { GlassInputRow(label: "استهلاك الوقود", text: $store.cfg.fuelConsumption, numeric: true) }
-                        if matches("وقت تعفن الأكل") { GlassInputRow(label: "وقت تعفن الأكل", text: $store.cfg.spoilTime, numeric: true) }
-                        if matches("اختفاء الأغراض المرمية") { GlassInputRow(label: "اختفاء الأغراض المرمية", text: $store.cfg.itemDecomp, numeric: true) }
-                        if matches("اختفاء الجثث") { GlassInputRow(label: "اختفاء الجثث", text: $store.cfg.corpseDecomp, numeric: true) }
-                    }.liquidGlass()
-                }
+                                                VStack(alignment: .leading, spacing: 4) {
+                                                    HStack {
+                                                        if isActiveOnServer {
+                                                            Text("مفعّل حالياً")
+                                                                .font(.caption2.bold())
+                                                                .foregroundColor(.white)
+                                                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                                                .background(Color.green.opacity(0.75), in: Capsule())
+                                                        }
+                                                        Spacer()
+                                                        if isSelected {
+                                                            Text("مختار ✓")
+                                                                .font(.caption2.bold())
+                                                                .foregroundColor(.black)
+                                                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                                                .background(.white, in: Capsule())
+                                                        }
+                                                    }
+                                                    Spacer()
+                                                    Text(map.title)
+                                                        .font(.title3.weight(.black))
+                                                        .foregroundColor(.white)
+                                                    Text(map.subtitle)
+                                                        .font(.caption2)
+                                                        .foregroundColor(.white.opacity(0.8))
+                                                        .lineLimit(1)
+                                                }
+                                                .padding(14)
+                                            }
+                                            .frame(width: 245, height: 145)
+                                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                                    .stroke(isSelected ? Color.green : Color.white.opacity(0.22), lineWidth: isSelected ? 2.5 : 1)
+                                            )
+                                        }
+                                    }
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                        .id("maps")
+                        .liquidGlass()
+                    }
 
-                // 6. Player Stats Per Level (Game.ini)
-                if showStatsSection && matches("نقاط اللاعب دم ستامينا أكسجين أكل ماء وزن دمج سرعة مناعة تصنيع") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("نقاط اللاعب لكل لفل (Game.ini)").font(.headline)
-                        if matches("دم اللاعب health") { GlassInputRow(label: "دم اللاعب (Health)", text: $store.cfg.pHealth, numeric: true) }
-                        if matches("ستامينا اللاعب stamina") { GlassInputRow(label: "ستامينا اللاعب (Stamina)", text: $store.cfg.pStamina, numeric: true) }
-                        if matches("أكسجين اللاعب oxygen") { GlassInputRow(label: "أكسجين اللاعب (Oxygen)", text: $store.cfg.pOxygen, numeric: true) }
-                        if matches("أكل اللاعب food") { GlassInputRow(label: "أكل اللاعب (Food)", text: $store.cfg.pFood, numeric: true) }
-                        if matches("ماء اللاعب water") { GlassInputRow(label: "ماء اللاعب (Water)", text: $store.cfg.pWater, numeric: true) }
-                        if matches("وزن اللاعب weight") { GlassInputRow(label: "وزن اللاعب (Weight)", text: $store.cfg.pWeight, numeric: true) }
-                        if matches("دمج اللاعب melee damage") { GlassInputRow(label: "دمج اللاعب (Melee)", text: $store.cfg.pMelee, numeric: true) }
-                        if matches("سرعة اللاعب speed") { GlassInputRow(label: "سرعة اللاعب (Speed)", text: $store.cfg.pSpeed, numeric: true) }
-                        if matches("مناعة اللاعب fortitude") { GlassInputRow(label: "مناعة اللاعب (Fortitude)", text: $store.cfg.pFortitude, numeric: true) }
-                        if matches("سرعة التصنيع crafting") { GlassInputRow(label: "سرعة التصنيع (Crafting)", text: $store.cfg.pCrafting, numeric: true) }
-                    }.liquidGlass()
-                }
+                    // 3. Identity & Difficulty (INI)
+                    if matches("اسم السيرفر كلمة سر اللاعبين الأدمن لاعبين صعوبة العالم لفل ديناصور بري") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("الهوية والصعوبة (INI)").font(.headline)
+                            if matches("اسم السيرفر") { GlassInputRow(label: "اسم السيرفر", text: $store.cfg.sessionName) }
+                            if matches("كلمة سر اللاعبين") { GlassInputRow(label: "كلمة سر اللاعبين (فارغ = عام)", text: $store.cfg.serverPass) }
+                            if matches("كلمة سر الأدمن") { GlassInputRow(label: "كلمة سر الأدمن", text: $store.cfg.adminPass) }
+                            if matches("الحد الأقصى للاعبين") { GlassInputRow(label: "الحد الأقصى للاعبين", text: $store.cfg.maxPlayers, numeric: true) }
+                            if matches("صعوبة العالم") { GlassInputRow(label: "صعوبة العالم (DifficultyOffset)", text: $store.cfg.difficultyOffset, numeric: true) }
+                            if matches("أعلى لفل ديناصور بري") { GlassInputRow(label: "أعلى لفل ديناصور بري", text: $store.cfg.overrideMaxDinoLevel, numeric: true) }
+                        }
+                        .id("identity")
+                        .liquidGlass()
+                    }
 
-                // 7. Dino Stats Per Level (Game.ini)
-                if showStatsSection && matches("نقاط الديناصور دم ستامينا وزن دمج سرعة") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("نقاط الديناصور المروّض لكل لفل (Game.ini)").font(.headline)
-                        if matches("دم الديناصور health") { GlassInputRow(label: "دم الديناصور", text: $store.cfg.dHealth, numeric: true) }
-                        if matches("ستامينا الديناصور stamina") { GlassInputRow(label: "ستامينا الديناصور", text: $store.cfg.dStamina, numeric: true) }
-                        if matches("وزن الديناصور weight") { GlassInputRow(label: "وزن الديناصور", text: $store.cfg.dWeight, numeric: true) }
-                        if matches("دمج الديناصور melee damage") { GlassInputRow(label: "دمج الديناصور", text: $store.cfg.dMelee, numeric: true) }
-                        if matches("سرعة الديناصور speed") { GlassInputRow(label: "سرعة الديناصور", text: $store.cfg.dSpeed, numeric: true) }
-                    }.liquidGlass()
-                }
+                    // 4. Rates & Breeding (INI)
+                    if matches("سرعة الترويض تجميع الموارد صحة الموارد الخبرة فاصل التزاوج تفقيس البيض نمو الصغار البصمة") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("سرعات الترويض والموارد والتفريخ (INI)").font(.headline)
+                            if matches("سرعة الترويض") { GlassInputRow(label: "سرعة الترويض (Taming)", text: $store.cfg.taming, numeric: true) }
+                            if matches("تجميع الموارد") { GlassInputRow(label: "تجميع الموارد (Harvest)", text: $store.cfg.harvest, numeric: true) }
+                            if matches("صحة الموارد") { GlassInputRow(label: "صحة الموارد (Harvest Health)", text: $store.cfg.harvestHealth, numeric: true) }
+                            if matches("الخبرة xp") { GlassInputRow(label: "الخبرة (XP)", text: $store.cfg.xp, numeric: true) }
+                            if matches("فاصل التزاوج") { GlassInputRow(label: "فاصل التزاوج (Mating Interval)", text: $store.cfg.matingInterval, numeric: true) }
+                            if matches("سرعة تفقيس البيض") { GlassInputRow(label: "سرعة تفقيس البيض (Egg Hatch)", text: $store.cfg.eggHatch, numeric: true) }
+                            if matches("سرعة نمو الصغار") { GlassInputRow(label: "سرعة نمو الصغار (Baby Mature)", text: $store.cfg.babyMature, numeric: true) }
+                            if matches("استهلاك أكل الصغار") { GlassInputRow(label: "استهلاك أكل الصغار", text: $store.cfg.babyFoodConsumption, numeric: true) }
+                            if matches("وقت طلب البصمة") { GlassInputRow(label: "وقت طلب البصمة (Cuddle)", text: $store.cfg.babyCuddleInterval, numeric: true) }
+                            if matches("قوة البصمة") { GlassInputRow(label: "قوة البصمة (Imprint Scale)", text: $store.cfg.babyImprintScale, numeric: true) }
+                        }
+                        .id("rates")
+                        .liquidGlass()
+                    }
 
-                // 8. Server Rules (INI)
-                if matches("قوانين السيرفر التصويب الخريطة منظور الشخص الثالث الكهوف الطيران البناء pvp نقل تحلل المودات") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("جميع قوانين السيرفر (INI)").font(.headline)
-                        if matches("التصويب crosshair") { Toggle("التصويب (Crosshair)", isOn: $store.cfg.allowCrosshair).tint(.green) }
-                        if matches("موقع اللاعب على الخريطة") { Toggle("موقع اللاعب على الخريطة", isOn: $store.cfg.showMapLoc).tint(.green) }
-                        if matches("منظور الشخص الثالث") { Toggle("منظور الشخص الثالث", isOn: $store.cfg.allowThirdPerson).tint(.green) }
-                        if matches("الطيران داخل الكهوف") { Toggle("الطيران داخل الكهوف", isOn: $store.cfg.allowCaveFly).tint(.green) }
-                        if matches("البناء داخل الكهوف") { Toggle("البناء داخل الكهوف", isOn: $store.cfg.allowCaveBuild).tint(.green) }
-                        if matches("حمل الديناصورات بالطيران") { Toggle("حمل الديناصورات بالطيران", isOn: $store.cfg.allowFlyerCarry).tint(.green) }
-                        if matches("تفعيل القتال pvp") { Toggle("تفعيل القتال (PvP)", isOn: $store.cfg.pvpEnabled).tint(.red) }
-                        if matches("إصابة الأصدقاء friendly fire") { Toggle("إصابة الأصدقاء (Friendly Fire)", isOn: $store.cfg.friendlyFire).tint(.red) }
-                        if matches("السماح بنقل الديناصورات") { Toggle("السماح بنقل الديناصورات", isOn: $store.cfg.allowDinoDownloads).tint(.green) }
-                        if matches("السماح بنقل الأدوات") { Toggle("السماح بنقل الأدوات", isOn: $store.cfg.allowItemDownloads).tint(.green) }
-                        if matches("السماح بنقل الشخصيات") { Toggle("السماح بنقل الشخصيات", isOn: $store.cfg.allowCharDownloads).tint(.green) }
-                        if matches("منع تحلل المباني decay") { Toggle("منع تحلل المباني (No Decay)", isOn: $store.cfg.disableStructureDecay).tint(.green) }
-                        if matches("منع اختفاء الديناصورات") { Toggle("منع اختفاء الديناصورات", isOn: $store.cfg.disableDinoDecay).tint(.green) }
-                        if matches("تحديث المودات تلقائياً") { Toggle("تحديث المودات تلقائياً", isOn: $store.cfg.autoUpdateMods).tint(.green) }
-                    }.liquidGlass()
-                }
+                    // 5. World, Survival & Decay (INI)
+                    if matches("سرعة دورة اليوم طول النهار الليل جوع عطش الوقود تعفن الأكل الأغراض الجثث") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("الوقت والبقاء والتحلل (INI)").font(.headline)
+                            if matches("سرعة دورة اليوم") { GlassInputRow(label: "سرعة دورة اليوم", text: $store.cfg.dayCycleSpeed, numeric: true) }
+                            if matches("طول النهار") { GlassInputRow(label: "طول النهار", text: $store.cfg.dayTimeSpeed, numeric: true) }
+                            if matches("طول الليل") { GlassInputRow(label: "طول الليل", text: $store.cfg.nightTimeSpeed, numeric: true) }
+                            if matches("جوع اللاعب") { GlassInputRow(label: "جوع اللاعب", text: $store.cfg.playerFoodDrain, numeric: true) }
+                            if matches("عطش اللاعب") { GlassInputRow(label: "عطش اللاعب", text: $store.cfg.playerWaterDrain, numeric: true) }
+                            if matches("جوع الديناصور") { GlassInputRow(label: "جوع الديناصور", text: $store.cfg.dinoFoodDrain, numeric: true) }
+                            if matches("استهلاك الوقود") { GlassInputRow(label: "استهلاك الوقود", text: $store.cfg.fuelConsumption, numeric: true) }
+                            if matches("وقت تعفن الأكل") { GlassInputRow(label: "وقت تعفن الأكل", text: $store.cfg.spoilTime, numeric: true) }
+                            if matches("اختفاء الأغراض المرمية") { GlassInputRow(label: "اختفاء الأغراض المرمية", text: $store.cfg.itemDecomp, numeric: true) }
+                            if matches("اختفاء الجثث") { GlassInputRow(label: "اختفاء الجثث", text: $store.cfg.corpseDecomp, numeric: true) }
+                        }
+                        .id("world")
+                        .liquidGlass()
+                    }
 
-                Button {
-                    store.prepareSaveReview()
-                } label: {
-                    Text("مراجعة التعديلات وحفظها ومزامنتها")
-                        .font(.headline.bold())
-                        .foregroundColor(.black)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(.white, in: Capsule())
+                    // 6. Player Stats Per Level (Game.ini)
+                    if showStatsSection && matches("نقاط اللاعب دم ستامينا أكسجين أكل ماء وزن دمج سرعة مناعة تصنيع") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Image(systemName: "person.fill").foregroundColor(.cyan)
+                                Text("نقاط اللاعب لكل لفل (Game.ini)").font(.headline)
+                            }
+                            if matches("دم اللاعب health") { GlassInputRow(label: "دم اللاعب (Health)", text: $store.cfg.pHealth, numeric: true) }
+                            if matches("ستامينا اللاعب stamina") { GlassInputRow(label: "ستامينا اللاعب (Stamina)", text: $store.cfg.pStamina, numeric: true) }
+                            if matches("أكسجين اللاعب oxygen") { GlassInputRow(label: "أكسجين اللاعب (Oxygen)", text: $store.cfg.pOxygen, numeric: true) }
+                            if matches("أكل اللاعب food") { GlassInputRow(label: "أكل اللاعب (Food)", text: $store.cfg.pFood, numeric: true) }
+                            if matches("ماء اللاعب water") { GlassInputRow(label: "ماء اللاعب (Water)", text: $store.cfg.pWater, numeric: true) }
+                            if matches("وزن اللاعب weight") { GlassInputRow(label: "وزن اللاعب (Weight)", text: $store.cfg.pWeight, numeric: true) }
+                            if matches("دمج اللاعب melee damage") { GlassInputRow(label: "دمج اللاعب (Melee)", text: $store.cfg.pMelee, numeric: true) }
+                            if matches("سرعة اللاعب speed") { GlassInputRow(label: "سرعة اللاعب (Speed)", text: $store.cfg.pSpeed, numeric: true) }
+                            if matches("مناعة اللاعب fortitude") { GlassInputRow(label: "مناعة اللاعب (Fortitude)", text: $store.cfg.pFortitude, numeric: true) }
+                            if matches("سرعة التصنيع crafting") { GlassInputRow(label: "سرعة التصنيع (Crafting)", text: $store.cfg.pCrafting, numeric: true) }
+                        }
+                        .id("player")
+                        .liquidGlass()
+                    }
+
+                    // 7. Dino Stats Per Level (Game.ini)
+                    if showStatsSection && matches("نقاط الديناصور دم ستامينا وزن دمج سرعة") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Image(systemName: "pawprint.fill").foregroundColor(.green)
+                                Text("نقاط الديناصور المروّض لكل لفل (Game.ini)").font(.headline)
+                            }
+                            if matches("دم الديناصور health") { GlassInputRow(label: "دم الديناصور", text: $store.cfg.dHealth, numeric: true) }
+                            if matches("ستامينا الديناصور stamina") { GlassInputRow(label: "ستامينا الديناصور", text: $store.cfg.dStamina, numeric: true) }
+                            if matches("وزن الديناصور weight") { GlassInputRow(label: "وزن الديناصور", text: $store.cfg.dWeight, numeric: true) }
+                            if matches("دمج الديناصور melee damage") { GlassInputRow(label: "دمج الديناصور", text: $store.cfg.dMelee, numeric: true) }
+                            if matches("سرعة الديناصور speed") { GlassInputRow(label: "سرعة الديناصور", text: $store.cfg.dSpeed, numeric: true) }
+                        }
+                        .id("dino")
+                        .liquidGlass()
+                    }
+
+                    // 8. Server Rules (INI)
+                    if matches("قوانين السيرفر التصويب الخريطة منظور الشخص الثالث الكهوف الطيران البناء pvp نقل تحلل المودات") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("جميع قوانين السيرفر (INI)").font(.headline)
+                            if matches("التصويب crosshair") { Toggle("التصويب (Crosshair)", isOn: $store.cfg.allowCrosshair).tint(.green) }
+                            if matches("موقع اللاعب على الخريطة") { Toggle("موقع اللاعب على الخريطة", isOn: $store.cfg.showMapLoc).tint(.green) }
+                            if matches("منظور الشخص الثالث") { Toggle("منظور الشخص الثالث", isOn: $store.cfg.allowThirdPerson).tint(.green) }
+                            if matches("الطيران داخل الكهوف") { Toggle("الطيران داخل الكهوف", isOn: $store.cfg.allowCaveFly).tint(.green) }
+                            if matches("البناء داخل الكهوف") { Toggle("البناء داخل الكهوف", isOn: $store.cfg.allowCaveBuild).tint(.green) }
+                            if matches("حمل الديناصورات بالطيران") { Toggle("حمل الديناصورات بالطيران", isOn: $store.cfg.allowFlyerCarry).tint(.green) }
+                            if matches("تفعيل القتال pvp") { Toggle("تفعيل القتال (PvP)", isOn: $store.cfg.pvpEnabled).tint(.red) }
+                            if matches("إصابة الأصدقاء friendly fire") { Toggle("إصابة الأصدقاء (Friendly Fire)", isOn: $store.cfg.friendlyFire).tint(.red) }
+                            if matches("السماح بنقل الديناصورات") { Toggle("السماح بنقل الديناصورات", isOn: $store.cfg.allowDinoDownloads).tint(.green) }
+                            if matches("السماح بنقل الأدوات") { Toggle("السماح بنقل الأدوات", isOn: $store.cfg.allowItemDownloads).tint(.green) }
+                            if matches("السماح بنقل الشخصيات") { Toggle("السماح بنقل الشخصيات", isOn: $store.cfg.allowCharDownloads).tint(.green) }
+                            if matches("منع تحلل المباني decay") { Toggle("منع تحلل المباني (No Decay)", isOn: $store.cfg.disableStructureDecay).tint(.green) }
+                            if matches("منع اختفاء الديناصورات") { Toggle("منع اختفاء الديناصورات", isOn: $store.cfg.disableDinoDecay).tint(.green) }
+                            if matches("تحديث المودات تلقائياً") { Toggle("تحديث المودات تلقائياً", isOn: $store.cfg.autoUpdateMods).tint(.green) }
+                        }
+                        .id("rules")
+                        .liquidGlass()
+                    }
+
+                    Button {
+                        store.prepareSaveReview()
+                    } label: {
+                        Text("مراجعة التعديلات وحفظها ومزامنتها")
+                            .font(.headline.bold())
+                            .foregroundColor(.black)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(.white, in: Capsule())
+                    }
                 }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 98)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 105)
         }
     }
 }
@@ -1706,7 +1757,7 @@ struct ModsGlassView: View {
                 Text("مكتبة المودات")
                     .font(.title2.weight(.black))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
 
                 ForEach(MOD_CATALOG) { mod in
                     VStack(alignment: .leading, spacing: 10) {
@@ -1756,7 +1807,7 @@ struct ModsGlassView: View {
                 }.liquidGlass()
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 105)
+            .padding(.bottom, 98)
         }
         .sheet(item: $selectedMod) { mod in
             ZStack {
@@ -1799,7 +1850,7 @@ struct TeamGlassView: View {
                 Text("إدارة المساعدين")
                     .font(.title2.weight(.black))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text("إضافة رمز مساعد جديد").font(.headline)
@@ -1862,7 +1913,7 @@ struct TeamGlassView: View {
                 }.liquidGlass()
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 105)
+            .padding(.bottom, 98)
         }
     }
 }
